@@ -1,0 +1,2 @@
+Target dependency graph (1 target)
+Target 'SvelteHermes' in project 'SvelteNativeApp' (no dependencies)
