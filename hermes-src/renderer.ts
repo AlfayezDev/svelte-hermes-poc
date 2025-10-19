@@ -260,6 +260,17 @@ const __AddEvent = (
 		name,
 		typeof handler,
 	);
+
+	// Store handler directly
+	if (typeof handler === "function") {
+		element.attributes["__handler"] = handler;
+		console.log("[__AddEvent] Stored function");
+	} else if (handler && typeof handler === "object") {
+		console.log(
+			"[__AddEvent] Handler object keys:",
+			Object.keys(handler),
+		);
+	}
 };
 
 export default createCustomRenderer({
@@ -409,9 +420,12 @@ export default createCustomRenderer({
 		if (!match) return;
 		const event = event_type_map[match[1]];
 		const name = match[2];
-		__AddEvent(element, event, name, {
-			type: "worklet",
-			value: handler,
-		});
+
+		console.log("[addEventListener]", event, name, typeof handler);
+
+		__AddEvent(element, event, name, handler);
+		if (typeof globalThis.__AddEvent === "function") {
+			globalThis.__AddEvent(element, event, name, handler);
+		}
 	},
 });

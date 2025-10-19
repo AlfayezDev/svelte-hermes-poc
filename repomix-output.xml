@@ -59,12 +59,13 @@ ios/
   SvelteNativeApp.xcodeproj/
     project.xcworkspace/
       contents.xcworkspacedata
-    xcuserdata/
-      malfayez.xcuserdatad/
-        xcschemes/
-          xcschememanagement.plist
+    xcshareddata/
+      xcschemes/
+        SvelteHermes.xcscheme
     project.pbxproj
   project.yml
+scripts/
+  build-bundle.sh
 src/
   lib/
     index.ts
@@ -90,6 +91,121 @@ vite.hermes.config.ts
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="ios/SvelteNativeApp.xcodeproj/xcshareddata/xcschemes/SvelteHermes.xcscheme">
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme
+   LastUpgradeVersion = "1430"
+   version = "1.7">
+   <BuildAction
+      parallelizeBuildables = "YES"
+      buildImplicitDependencies = "YES"
+      runPostActionsOnFailure = "NO">
+      <BuildActionEntries>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "FCF28EBA992BA5725EC33EF5"
+               BuildableName = "SvelteHermes.app"
+               BlueprintName = "SvelteHermes"
+               ReferencedContainer = "container:SvelteNativeApp.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      onlyGenerateCoverageForSpecifiedTargets = "NO">
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "FCF28EBA992BA5725EC33EF5"
+            BuildableName = "SvelteHermes.app"
+            BlueprintName = "SvelteHermes"
+            ReferencedContainer = "container:SvelteNativeApp.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
+      <Testables>
+      </Testables>
+      <CommandLineArguments>
+      </CommandLineArguments>
+   </TestAction>
+   <LaunchAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      launchStyle = "0"
+      useCustomWorkingDirectory = "NO"
+      ignoresPersistentStateOnLaunch = "NO"
+      debugDocumentVersioning = "YES"
+      debugServiceExtension = "internal"
+      allowLocationSimulation = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "FCF28EBA992BA5725EC33EF5"
+            BuildableName = "SvelteHermes.app"
+            BlueprintName = "SvelteHermes"
+            ReferencedContainer = "container:SvelteNativeApp.xcodeproj">
+         </BuildableReference>
+      </BuildableProductRunnable>
+      <CommandLineArguments>
+      </CommandLineArguments>
+   </LaunchAction>
+   <ProfileAction
+      buildConfiguration = "Release"
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      savedToolIdentifier = ""
+      useCustomWorkingDirectory = "NO"
+      debugDocumentVersioning = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "FCF28EBA992BA5725EC33EF5"
+            BuildableName = "SvelteHermes.app"
+            BlueprintName = "SvelteHermes"
+            ReferencedContainer = "container:SvelteNativeApp.xcodeproj">
+         </BuildableReference>
+      </BuildableProductRunnable>
+      <CommandLineArguments>
+      </CommandLineArguments>
+   </ProfileAction>
+   <AnalyzeAction
+      buildConfiguration = "Debug">
+   </AnalyzeAction>
+   <ArchiveAction
+      buildConfiguration = "Release"
+      revealArchiveInOrganizer = "YES">
+   </ArchiveAction>
+</Scheme>
+</file>
+
+<file path="scripts/build-bundle.sh">
+#!/bin/bash
+set -e
+
+PROJECT_ROOT="${SCRIPT_INPUT_FILE_0:-$(cd "$(dirname "$0")/.." && pwd)}"
+cd "$PROJECT_ROOT"
+
+# Find bun
+BUN=$(which bun)
+$BUN run hermes:build
+$BUN run hermes:compile
+
+if [ -n "$BUILT_PRODUCTS_DIR" ]; then
+    cp ios/Resources/bundle.hbc "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/"
+fi
+</file>
 
 <file path="bin/hermes-lit">
 #!/usr/bin/env python
@@ -131,6 +247,15 @@ declare global {
 }
 
 // Mocks
+declare global {
+	function __AddEvent(
+		element: any,
+		event: string,
+		name: string,
+		handler: any,
+	): void;
+}
+
 if (typeof console === "undefined") {
 	globalThis.console = {
 		log: (...args: any[]) => print(...args),
@@ -439,6 +564,17 @@ const __AddEvent = (
 		name,
 		typeof handler,
 	);
+
+	// Store handler directly
+	if (typeof handler === "function") {
+		element.attributes["__handler"] = handler;
+		console.log("[__AddEvent] Stored function");
+	} else if (handler && typeof handler === "object") {
+		console.log(
+			"[__AddEvent] Handler object keys:",
+			Object.keys(handler),
+		);
+	}
 };
 
 export default createCustomRenderer({
@@ -588,156 +724,19 @@ export default createCustomRenderer({
 		if (!match) return;
 		const event = event_type_map[match[1]];
 		const name = match[2];
-		__AddEvent(element, event, name, {
-			type: "worklet",
-			value: handler,
-		});
+
+		console.log("[addEventListener]", event, name, typeof handler);
+
+		__AddEvent(element, event, name, handler);
+		if (typeof globalThis.__AddEvent === "function") {
+			globalThis.__AddEvent(element, event, name, handler);
+		}
 	},
 });
 </file>
 
-<file path="hermes-src/test.svelte">
-<svelte:options customRenderer="./renderer.ts" />
-
-<script>
-	let todo = $state('');
-	let todos = $state([]);
-</script>
-
-<view class="main">
-	{#key todos.length}
-		<image src="https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
-		></image>
-	{/key}
-	<view class="add">
-		<text class="title">Svelte + Lynx Todo</text>
-		<view class="input">
-			<input
-				onbindinput={(e) => {
-					todo = e.detail.value;
-				}}
-			/>
-			<view
-				onbindtap={() => {
-					if (todo) {
-						todos.push({ todo, done: false });
-					}
-				}}
-				class="button"><text>Add</text></view
-			>
-		</view>
-	</view>
-</view>
-</file>
-
-<file path="ios/Sources/Bridge/HermesBridge.h">
-#import <Foundation/Foundation.h>
-
-@interface HermesBridge : NSObject
-- (void)execute;
-@end
-</file>
-
-<file path="ios/Sources/Bridge/HermesBridge.mm">
-#import "HermesBridge.h"
-#include <hermes/hermes.h>
-
-using namespace facebook::hermes;
-using namespace facebook::jsi;
-
-class DataBuffer : public Buffer {
-    NSData *data_;
-public:
-    DataBuffer(NSData *data) : data_(data) {}
-    size_t size() const override { return data_.length; }
-    const uint8_t* data() const override { return (const uint8_t*)data_.bytes; }
-};
-@implementation HermesBridge {
-    std::shared_ptr<Runtime> _runtime;
-}
-
-- (instancetype)init {
-    if (self = [super init]) {
-        _runtime = makeHermesRuntime();
-        [self setupGlobals];
-    }
-    return self;
-}
-
-- (void)setupGlobals {
-    auto &rt = *_runtime;
-    
-    auto log = Function::createFromHostFunction(rt, PropNameID::forAscii(rt, "log"), 0,
-        [](Runtime &rt, const Value &, const Value *args, size_t count) {
-            for (size_t i = 0; i < count; i++) {
-                printf("%s ", args[i].toString(rt).utf8(rt).c_str());
-            }
-            printf("\n");
-            return Value::undefined();
-        });
-    auto console = Object(rt);
-    console.setProperty(rt, "log", log);
-    rt.global().setProperty(rt, "console", console);
-}
-
-- (void)execute {
-    NSString *path = [[NSBundle mainBundle] pathForResource:@"bundle" ofType:@"hbc"];
-    if (!path) {
-        NSLog(@"❌ bundle.hbc not found");
-        return;
-    }
-    
-    NSData *data = [NSData dataWithContentsOfFile:path];
-    if (!data) {
-        NSLog(@"❌ failed to read bundle.hbc");
-        return;
-    }
-    
-    NSLog(@"✅ executing bundle.hbc (%lu bytes)", (unsigned long)data.length);
-    
-    try {
-        auto buffer = std::make_shared<DataBuffer>(data);
-        _runtime->evaluateJavaScript(buffer, "bundle.hbc");
-        NSLog(@"✅ bundle executed");
-    } catch (const std::exception &e) {
-        NSLog(@"❌ execution error: %s", e.what());
-    }
-}
-
-@end
-</file>
-
 <file path="ios/Sources/Bridge/SvelteHermes-Bridging-Header.h">
 #import "HermesBridge.h"
-</file>
-
-<file path="ios/Sources/AppDelegate.swift">
-import UIKit
-
-@main
-class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
-    private var bridge: HermesBridge?
-    
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        window = UIWindow(frame: UIScreen.main.bounds)
-        
-        let vc = UIViewController()
-        vc.view.backgroundColor = .white
-        
-        let label = UILabel(frame: CGRect(x: 20, y: 100, width: 300, height: 50))
-        label.text = "Hermes executing..."
-        vc.view.addSubview(label)
-        
-        window?.rootViewController = vc
-        window?.makeKeyAndVisible()
-        
-        bridge = HermesBridge()
-        bridge?.execute()
-        
-        return true
-    }
-}
 </file>
 
 <file path="ios/Sources/ElementFactory.swift">
@@ -884,21 +883,690 @@ class ElementFactory {
 </Workspace>
 </file>
 
-<file path="ios/SvelteNativeApp.xcodeproj/xcuserdata/malfayez.xcuserdatad/xcschemes/xcschememanagement.plist">
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>SchemeUserState</key>
-	<dict>
-		<key>SvelteHermes.xcscheme_^#shared#^_</key>
-		<dict>
-			<key>orderHint</key>
-			<integer>0</integer>
-		</dict>
-	</dict>
-</dict>
-</plist>
+<file path="src/lib/index.ts">
+// place files you want to import through the `$lib` alias in this folder.
+</file>
+
+<file path="src/routes/+layout.svelte">
+<script lang="ts">
+	import favicon from '$lib/assets/favicon.svg';
+
+	let { children } = $props();
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+</svelte:head>
+
+{@render children?.()}
+</file>
+
+<file path="src/routes/+page.svelte">
+<h1>Welcome to SvelteKit</h1>
+<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+</file>
+
+<file path="src/app.d.ts">
+// See https://svelte.dev/docs/kit/types#app.d.ts
+// for information about these interfaces
+declare global {
+	namespace App {
+		// interface Error {}
+		// interface Locals {}
+		// interface PageData {}
+		// interface PageState {}
+		// interface Platform {}
+	}
+}
+
+export {};
+</file>
+
+<file path="src/app.html">
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
+</file>
+
+<file path="static/robots.txt">
+# allow crawling everything by default
+User-agent: *
+Disallow:
+</file>
+
+<file path=".gitignore">
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+</file>
+
+<file path=".npmrc">
+engine-strict=true
+</file>
+
+<file path=".prettierignore">
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Miscellaneous
+/static/
+</file>
+
+<file path=".prettierrc">
+{
+	"useTabs": true,
+	"singleQuote": true,
+	"trailingComma": "none",
+	"printWidth": 100,
+	"plugins": ["prettier-plugin-svelte"],
+	"overrides": [
+		{
+			"files": "*.svelte",
+			"options": {
+				"parser": "svelte"
+			}
+		}
+	]
+}
+</file>
+
+<file path="eslint.config.js">
+import prettier from 'eslint-config-prettier';
+import { fileURLToPath } from 'node:url';
+import { includeIgnoreFile } from '@eslint/compat';
+import js from '@eslint/js';
+import svelte from 'eslint-plugin-svelte';
+import { defineConfig } from 'eslint/config';
+import globals from 'globals';
+import ts from 'typescript-eslint';
+import svelteConfig from './svelte.config.js';
+
+const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
+
+export default defineConfig(
+	includeIgnoreFile(gitignorePath),
+	js.configs.recommended,
+	...ts.configs.recommended,
+	...svelte.configs.recommended,
+	prettier,
+	...svelte.configs.prettier,
+	{
+		languageOptions: {
+			globals: { ...globals.browser, ...globals.node }
+		},
+		rules: {
+			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
+			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
+			'no-undef': 'off'
+		}
+	},
+	{
+		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
+		languageOptions: {
+			parserOptions: {
+				projectService: true,
+				extraFileExtensions: ['.svelte'],
+				parser: ts.parser,
+				svelteConfig
+			}
+		}
+	}
+);
+</file>
+
+<file path="package.json">
+{
+	"name": "svelte-hermes",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"hermes:build": "vite build --config vite.hermes.config.ts",
+		"hermes:compile": "./bin/hermesc -emit-binary -out ./ios/Resources/bundle.hbc ./hermes-dist/bundle.iife.js",
+		"hermes:run": "./bin/hermes ./ios/Resources/bundle.hbc",
+		"hermes": "bun hermes:build && bun hermes:compile && bun hermes:run",
+		"ios:gen": "cd ios && xcodegen generate",
+		"ios:open": "open ios/*.xcodeproj",
+		"ios:hot": "bun hermes:build && bun hermes:compile && cp ios/Resources/bundle.hbc ~/Library/Developer/CoreSimulator/Devices/DEVICE_ID/data/Containers/Bundle/Application/APP_ID/SvelteHermes.app/",
+		"ios:setup": "bun ios:gen && bun ios:open",
+		"ios:bundle": "bun hermes:build && bun hermes:compile",
+		"ios:build": "xcodebuild -project ios/*.xcodeproj -scheme SvelteHermes -sdk iphonesimulator",
+		"ios:run": "bun ios:bundle && bun ios:build",
+		"ios": "bun ios:bundle && bun ios:gen && bun ios:build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"format": "prettier --write .",
+		"lint": "prettier --check . && eslint ."
+	},
+	"devDependencies": {
+		"@eslint/compat": "^1.4.0",
+		"@eslint/js": "^9.36.0",
+		"@sveltejs/adapter-auto": "^6.1.0",
+		"@sveltejs/kit": "^2.43.2",
+		"@sveltejs/vite-plugin-svelte": "^6.2.0",
+		"@types/node": "^22",
+		"eslint": "^9.36.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.12.4",
+		"globals": "^16.4.0",
+		"prettier": "^3.6.2",
+		"prettier-plugin-svelte": "^3.4.0",
+		"svelte": "file:svelte-5.28.1.tgz",
+		"svelte-check": "^4.3.2",
+		"typescript": "^5.9.2",
+		"typescript-eslint": "^8.44.1",
+		"vite": "^7.1.7"
+	}
+}
+</file>
+
+<file path="README.md">
+# sv
+
+Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+
+## Creating a project
+
+If you're seeing this, you've probably already done this step. Congrats!
+
+```sh
+# create a new project in the current directory
+npx sv create
+
+# create a new project in my-app
+npx sv create my-app
+```
+
+## Developing
+
+Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+
+```sh
+npm run dev
+
+# or start the server and open the app in a new browser tab
+npm run dev -- --open
+```
+
+## Building
+
+To create a production version of your app:
+
+```sh
+npm run build
+```
+
+You can preview the production build with `npm run preview`.
+
+> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+</file>
+
+<file path="svelte.config.js">
+import adapter from '@sveltejs/adapter-auto';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+
+/** @type {import('@sveltejs/kit').Config} */
+const config = {
+	// Consult https://svelte.dev/docs/kit/integrations
+	// for more information about preprocessors
+	preprocess: vitePreprocess(),
+
+	kit: {
+		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
+		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
+		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
+		adapter: adapter()
+	}
+};
+
+export default config;
+</file>
+
+<file path="tsconfig.json">
+{
+	"extends": "./.svelte-kit/tsconfig.json",
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true,
+		"moduleResolution": "bundler"
+	}
+	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
+	// except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
+	//
+	// To make changes to top-level options such as include and exclude, we recommend extending
+	// the generated config; see https://svelte.dev/docs/kit/configuration#typescript
+}
+</file>
+
+<file path="vite.config.ts">
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	plugins: [sveltekit()]
+});
+</file>
+
+<file path="vite.hermes.config.ts">
+import { defineConfig } from "vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+
+export default defineConfig({
+	plugins: [svelte()],
+	build: {
+		lib: {
+			entry: "./hermes-src/index.ts",
+			name: "SvelteHermes",
+			fileName: "bundle",
+			formats: ["iife"],
+		},
+		rollupOptions: {
+			external: [],
+			output: {
+				globals: {},
+			},
+		},
+		outDir: "hermes-dist",
+		minify: false,
+		sourcemap: false,
+	},
+});
+</file>
+
+<file path="hermes-src/test.svelte">
+<svelte:options customRenderer="./renderer.ts" />
+
+<script>
+	let todo = $state('');
+	let todos = $state([]);
+</script>
+
+<view class="main">
+	{#key todos.length}
+		<image src="https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
+		></image>
+	{/key}
+	<view class="add">
+		<text class="title">Svelte + Hermes Todo</text>
+		<view class="input">
+			<input
+				onbindinput={(e) => {
+					todo = e.detail.value;
+				}}
+			/>
+			<view
+				onbindtap={() => {
+					console.log('pressed');
+					if (todo) {
+						todos.push({ todo, done: false });
+					}
+				}}
+				class="button"><text>Add</text></view
+			>
+		</view>
+	</view>
+</view>
+</file>
+
+<file path="ios/Sources/Bridge/HermesBridge.h">
+#import <Foundation/Foundation.h>
+
+@interface HermesBridge : NSObject
+- (instancetype)init;
+- (void)execute;
+- (NSDictionary *)getPageTree;
+- (void)triggerEvent:(NSString *)elementId withData:(NSDictionary *)data;
+@end
+</file>
+
+<file path="ios/Sources/Bridge/HermesBridge.mm">
+#import "HermesBridge.h"
+#include <hermes/hermes.h>
+
+using namespace facebook::hermes;
+using namespace facebook::jsi;
+
+class DataBuffer : public Buffer {
+    NSData *data_;
+public:
+    DataBuffer(NSData *data) : data_(data) {}
+    size_t size() const override { return data_.length; }
+    const uint8_t* data() const override { return (const uint8_t*)data_.bytes; }
+};
+
+@implementation HermesBridge {
+    std::shared_ptr<Runtime> _runtime;
+    Object *_pageObject;
+    std::map<std::string, std::shared_ptr<Function>> _eventHandlers;
+}
+
+- (instancetype)init {
+    if (self = [super init]) {
+        _runtime = makeHermesRuntime();
+        _pageObject = nullptr;
+        [self setupGlobals];
+    }
+    return self;
+}
+
+- (NSDictionary *)jsiObjectToDict:(const Object &)obj runtime:(Runtime &)rt {
+    NSMutableDictionary *dict = [NSMutableDictionary dictionary];
+    auto propNames = obj.getPropertyNames(rt);
+    size_t count = propNames.size(rt);
+    
+    for (size_t i = 0; i < count; i++) {
+        auto key = propNames.getValueAtIndex(rt, i).asString(rt).utf8(rt);
+        Value val = obj.getProperty(rt, key.c_str());
+        
+        NSString *nsKey = @(key.c_str());
+        if (val.isString()) {
+            dict[nsKey] = @(val.asString(rt).utf8(rt).c_str());
+        } else if (val.isNumber()) {
+            dict[nsKey] = @(val.asNumber());
+        } else if (val.isObject()) {
+            Object childObj = val.asObject(rt);
+            if (childObj.isArray(rt)) {
+                Array arr = childObj.asArray(rt);
+                NSMutableArray *nsArr = [NSMutableArray array];
+                size_t len = arr.size(rt);
+                for (size_t j = 0; j < len; j++) {
+                    Value item = arr.getValueAtIndex(rt, j);
+                    if (item.isObject()) {
+                        [nsArr addObject:[self jsiObjectToDict:item.asObject(rt) runtime:rt]];
+                    }
+                }
+                dict[nsKey] = nsArr;
+            } else {
+                dict[nsKey] = [self jsiObjectToDict:childObj runtime:rt];
+            }
+        }
+    }
+    return dict;
+}
+
+- (void)setupGlobals {
+    auto &rt = *_runtime;
+    HermesBridge *bridge = self;
+    
+    auto createPage = Function::createFromHostFunction(rt,
+        PropNameID::forAscii(rt, "__CreatePage"), 2,
+        [bridge](Runtime &rt, const Value &, const Value *args, size_t) -> Value {
+            auto obj = new Object(rt);
+            obj->setProperty(rt, "id", args[0]);
+            obj->setProperty(rt, "index", args[1]);
+            obj->setProperty(rt, "kind", String::createFromAscii(rt, "page"));
+            obj->setProperty(rt, "children", Array(rt, 0));
+            bridge->_pageObject = obj;
+            return Value(rt, *obj);
+        });
+    rt.global().setProperty(rt, "__CreatePage", createPage);
+    
+    auto getID = Function::createFromHostFunction(rt,
+        PropNameID::forAscii(rt, "__GetElementUniqueID"), 1,
+        [](Runtime &rt, const Value &, const Value *args, size_t) -> Value {
+            Object obj = args[0].asObject(rt);
+            return obj.getProperty(rt, "id");
+        });
+    rt.global().setProperty(rt, "__GetElementUniqueID", getID);
+    
+    auto addEvent = Function::createFromHostFunction(rt,
+        PropNameID::forAscii(rt, "__AddEvent"), 4,
+        [bridge](Runtime &rt, const Value &, const Value *args, size_t count) -> Value {
+            if (count < 4) return Value::undefined();
+            
+            Object element = args[0].asObject(rt);
+            const Value &handlerArg = args[3];
+        NSLog(@"[__AddEvent] handlerArg isObject: %d, isFunction: %d",
+              handlerArg.isObject(),
+              handlerArg.isObject() && handlerArg.getObject(rt).isFunction(rt));
+       
+            // Extract function directly
+            if (handlerArg.isObject()) {
+                Object obj = handlerArg.getObject(rt);
+                if (obj.isFunction(rt)) {
+                    std::string elemId = [[NSUUID UUID].UUIDString UTF8String];
+                    bridge->_eventHandlers[elemId] = std::make_shared<Function>(obj.getFunction(rt));
+                    
+                    // Store ID on element attributes
+                    element.setProperty(rt, "__eventId",
+                        String::createFromAscii(rt, elemId.c_str()));
+                    
+                    NSLog(@"[Event Registered] %s", elemId.c_str());
+                    return Value::undefined();
+                }
+            }
+            
+            return Value::undefined();
+        });
+    rt.global().setProperty(rt, "__AddEvent", addEvent);
+    
+    auto log = Function::createFromHostFunction(rt, PropNameID::forAscii(rt, "log"), 0,
+        [](Runtime &rt, const Value &, const Value *args, size_t count) {
+            for (size_t i = 0; i < count; i++) {
+                printf("%s ", args[i].toString(rt).utf8(rt).c_str());
+            }
+            printf("\n");
+            return Value::undefined();
+        });
+    auto console = Object(rt);
+    console.setProperty(rt, "log", log);
+    rt.global().setProperty(rt, "console", console);
+}
+
+- (void)execute {
+    NSString *path = [[NSBundle mainBundle] pathForResource:@"bundle" ofType:@"hbc"];
+    if (!path) {
+        NSLog(@"❌ bundle.hbc not found");
+        return;
+    }
+    
+    NSData *data = [NSData dataWithContentsOfFile:path];
+    if (!data) {
+        NSLog(@"❌ failed to read bundle.hbc");
+        return;
+    }
+    
+    NSLog(@"✅ executing bundle.hbc (%lu bytes)", (unsigned long)data.length);
+    
+    try {
+        auto buffer = std::make_shared<DataBuffer>(data);
+        _runtime->evaluateJavaScript(buffer, "bundle.hbc");
+        NSLog(@"✅ bundle executed");
+    } catch (const std::exception &e) {
+        NSLog(@"❌ execution error: %s", e.what());
+    }
+}
+
+- (NSDictionary *)getPageTree {
+    if (!_pageObject) return nil;
+    return [self jsiObjectToDict:*_pageObject runtime:*_runtime];
+}
+
+- (void)triggerEvent:(NSString *)elementId withData:(NSDictionary *)data {
+    std::string elemId = [elementId UTF8String];
+    auto it = _eventHandlers.find(elemId);
+    if (it == _eventHandlers.end()) return;
+    
+    auto &rt = *_runtime;
+    try {
+        it->second->call(rt);
+        NSLog(@"✅ Event: %@", elementId);
+    } catch (const std::exception &e) {
+        NSLog(@"❌ Event error: %s", e.what());
+    }
+}
+
+- (void)dealloc {
+    if (_pageObject) delete _pageObject;
+}
+
+@end
+</file>
+
+<file path="ios/Sources/AppDelegate.swift">
+import UIKit
+
+@main
+class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    private var bridge: HermesBridge?
+    
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        window = UIWindow(frame: UIScreen.main.bounds)
+        
+        bridge = HermesBridge()
+        bridge?.execute()
+        
+        if let pageTree = bridge?.getPageTree() as? [String: Any] {
+            let vc = UIViewController()
+            vc.view.backgroundColor = .white
+            renderTree(pageTree, into: vc.view)
+            window?.rootViewController = vc
+        }
+        
+        window?.makeKeyAndVisible()
+        return true
+    }
+    
+    func renderTree(_ node: [String: Any], into parent: UIView) {
+        guard let children = node["children"] as? [[String: Any]] else { return }
+        
+        for child in children {
+            let view = createView(from: child)
+            parent.addSubview(view)
+            
+            // Debug frames
+            NSLog("📐 \(child["kind"] ?? "?") frame: \(view.frame)")
+            
+            renderTree(child, into: view)
+        }
+    }
+    
+    func createView(from node: [String: Any]) -> UIView {
+        let kind = node["kind"] as? String ?? "view"
+        let attrs = node["attributes"] as? [String: Any] ?? [:]
+        
+        let view: UIView
+        switch kind {
+        case "text":
+            let label = UILabel()
+            if let data = node["data"] as? String {
+                label.text = data
+            }
+            label.sizeToFit()
+            label.isUserInteractionEnabled = false  // ← Pass through
+            view = label
+            
+        case "input":
+            view = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 40))
+            
+        case "image":
+            let imageView = UIImageView()
+            if let src = attrs["src"] as? String, let url = URL(string: src) {
+                URLSession.shared.dataTask(with: url) { data, _, _ in
+                    guard let data = data, let image = UIImage(data: data) else { return }
+                    DispatchQueue.main.async {
+                        imageView.image = image
+                        imageView.frame.size = CGSize(width: 100, height: 100)
+                    }
+                }.resume()
+            }
+            view = imageView
+            
+        default:
+            view = UIView()
+        }
+        
+        if let eventId = node["__eventId"] as? String {
+            let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+            view.isUserInteractionEnabled = true
+            view.addGestureRecognizer(tap)
+            view.accessibilityIdentifier = eventId
+        }
+        
+        applyStyles(attrs, to: view)
+        return view
+    }
+
+    @objc func handleTap(_ sender: UITapGestureRecognizer) {
+        guard let eventId = sender.view?.accessibilityIdentifier else {
+            NSLog("❌ No eventId on tapped view")
+            return
+        }
+        NSLog("🔥 Tap detected: \(eventId)")
+        bridge?.triggerEvent(eventId, withData: [:])
+    }
+    
+    func applyStyles(_ attrs: [String: Any], to view: UIView) {
+        let className = attrs["class"] as? String
+        
+        switch className {
+        case "main":
+            view.backgroundColor = .white
+            view.frame = UIScreen.main.bounds
+        case "title":
+            if let label = view as? UILabel {
+                label.font = .boldSystemFont(ofSize: 24)
+            }
+            view.frame = CGRect(x: 20, y: 100, width: 300, height: 40)
+        case "add":
+            view.frame = CGRect(x: 20, y: 150, width: 350, height: 200)
+        case "input":
+            view.frame = CGRect(x: 0, y: 40, width: 350, height: 40)
+        case "button":
+            view.backgroundColor = .systemBlue
+            view.layer.cornerRadius = 8
+            view.frame = CGRect(x: 250, y: 0, width: 100, height: 40)
+            view.isUserInteractionEnabled = true
+        default:
+            if view.frame.isEmpty {
+                view.frame = CGRect(x: 0, y: 0, width: 100, height: 40)
+            }
+        }
+    }
+}
 </file>
 
 <file path="ios/SvelteNativeApp.xcodeproj/project.pbxproj">
@@ -1008,8 +1676,8 @@ class ElementFactory {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 93B157D64D3D335ACC1B58E8 /* Build configuration list for PBXNativeTarget "SvelteHermes" */;
 			buildPhases = (
-				C28A79643F952CCA7C126211 /* Copy Bundle */,
 				90757ACB4F33ED0BDDE040BD /* Sources */,
+				C28A79643F952CCA7C126211 /* Copy Bundle */,
 				CADB773A2F9D35E5C34FC467 /* Frameworks */,
 				FA51328D1B2786D5520F67BD /* Embed Frameworks */,
 			);
@@ -1068,8 +1736,8 @@ class ElementFactory {
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "cp \"${PROJECT_DIR}/Resources/bundle.hbc\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/\"";
+			shellPath = /bin/bash;
+			shellScript = "cp \"${PROJECT_DIR}/../ios/Resources/bundle.hbc\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -1303,340 +1971,15 @@ targets:
       HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Frameworks/hermes/include
       CLANG_CXX_LANGUAGE_STANDARD: c++17
       CLANG_CXX_LIBRARY: libc++
-    preBuildScripts:
-      - script: cp "${PROJECT_DIR}/Resources/bundle.hbc" "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/"
-        name: Copy Bundle
-</file>
-
-<file path="src/lib/index.ts">
-// place files you want to import through the `$lib` alias in this folder.
-</file>
-
-<file path="src/routes/+layout.svelte">
-<script lang="ts">
-	import favicon from '$lib/assets/favicon.svg';
-
-	let { children } = $props();
-</script>
-
-<svelte:head>
-	<link rel="icon" href={favicon} />
-</svelte:head>
-
-{@render children?.()}
-</file>
-
-<file path="src/routes/+page.svelte">
-<h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
-</file>
-
-<file path="src/app.d.ts">
-// See https://svelte.dev/docs/kit/types#app.d.ts
-// for information about these interfaces
-declare global {
-	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
-	}
-}
-
-export {};
-</file>
-
-<file path="src/app.html">
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		%sveltekit.head%
-	</head>
-	<body data-sveltekit-preload-data="hover">
-		<div style="display: contents">%sveltekit.body%</div>
-	</body>
-</html>
-</file>
-
-<file path="static/robots.txt">
-# allow crawling everything by default
-User-agent: *
-Disallow:
-</file>
-
-<file path=".gitignore">
-node_modules
-
-# Output
-.output
-.vercel
-.netlify
-.wrangler
-/.svelte-kit
-/build
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Env
-.env
-.env.*
-!.env.example
-!.env.test
-
-# Vite
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
-</file>
-
-<file path=".npmrc">
-engine-strict=true
-</file>
-
-<file path=".prettierignore">
-# Package Managers
-package-lock.json
-pnpm-lock.yaml
-yarn.lock
-bun.lock
-bun.lockb
-
-# Miscellaneous
-/static/
-</file>
-
-<file path=".prettierrc">
-{
-	"useTabs": true,
-	"singleQuote": true,
-	"trailingComma": "none",
-	"printWidth": 100,
-	"plugins": ["prettier-plugin-svelte"],
-	"overrides": [
-		{
-			"files": "*.svelte",
-			"options": {
-				"parser": "svelte"
-			}
-		}
-	]
-}
-</file>
-
-<file path="eslint.config.js">
-import prettier from 'eslint-config-prettier';
-import { fileURLToPath } from 'node:url';
-import { includeIgnoreFile } from '@eslint/compat';
-import js from '@eslint/js';
-import svelte from 'eslint-plugin-svelte';
-import { defineConfig } from 'eslint/config';
-import globals from 'globals';
-import ts from 'typescript-eslint';
-import svelteConfig from './svelte.config.js';
-
-const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
-
-export default defineConfig(
-	includeIgnoreFile(gitignorePath),
-	js.configs.recommended,
-	...ts.configs.recommended,
-	...svelte.configs.recommended,
-	prettier,
-	...svelte.configs.prettier,
-	{
-		languageOptions: {
-			globals: { ...globals.browser, ...globals.node }
-		},
-		rules: {
-			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
-			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
-			'no-undef': 'off'
-		}
-	},
-	{
-		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
-		languageOptions: {
-			parserOptions: {
-				projectService: true,
-				extraFileExtensions: ['.svelte'],
-				parser: ts.parser,
-				svelteConfig
-			}
-		}
-	}
-);
-</file>
-
-<file path="package.json">
-{
-	"name": "svelte-hermes",
-	"private": true,
-	"version": "0.0.1",
-	"type": "module",
-	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"hermes:build": "vite build --config vite.hermes.config.ts",
-		"hermes:compile": "./bin/hermesc -emit-binary -out ./ios/Resources/bundle.hbc ./hermes-dist/bundle.iife.js",
-		"hermes:run": "./bin/hermes ./ios/Resources/bundle.hbc",
-		"hermes": "bun hermes:build && bun hermes:compile && bun hermes:run",
-		"ios:gen": "cd ios && xcodegen generate",
-		"ios:open": "open ios/*.xcodeproj",
-		"ios:setup": "bun ios:gen && bun ios:open",
-		"ios:bundle": "bun hermes:build && bun hermes:compile",
-		"ios:build": "xcodebuild -project ios/*.xcodeproj -scheme SvelteHermes -sdk iphonesimulator",
-		"ios:run": "bun ios:bundle && bun ios:build",
-		"ios": "bun ios:bundle && bun ios:gen && bun ios:build",
-		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"format": "prettier --write .",
-		"lint": "prettier --check . && eslint ."
-	},
-	"devDependencies": {
-		"@eslint/compat": "^1.4.0",
-		"@eslint/js": "^9.36.0",
-		"@sveltejs/adapter-auto": "^6.1.0",
-		"@sveltejs/kit": "^2.43.2",
-		"@sveltejs/vite-plugin-svelte": "^6.2.0",
-		"@types/node": "^22",
-		"eslint": "^9.36.0",
-		"eslint-config-prettier": "^10.1.8",
-		"eslint-plugin-svelte": "^3.12.4",
-		"globals": "^16.4.0",
-		"prettier": "^3.6.2",
-		"prettier-plugin-svelte": "^3.4.0",
-		"svelte": "file:svelte-5.28.1.tgz",
-		"svelte-check": "^4.3.2",
-		"typescript": "^5.9.2",
-		"typescript-eslint": "^8.44.1",
-		"vite": "^7.1.7"
-	}
-}
-</file>
-
-<file path="README.md">
-# sv
-
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
-
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```sh
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
-</file>
-
-<file path="svelte.config.js">
-import adapter from '@sveltejs/adapter-auto';
-import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
-
-/** @type {import('@sveltejs/kit').Config} */
-const config = {
-	// Consult https://svelte.dev/docs/kit/integrations
-	// for more information about preprocessors
-	preprocess: vitePreprocess(),
-
-	kit: {
-		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
-		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
-		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
-		adapter: adapter()
-	}
-};
-
-export default config;
-</file>
-
-<file path="tsconfig.json">
-{
-	"extends": "./.svelte-kit/tsconfig.json",
-	"compilerOptions": {
-		"allowJs": true,
-		"checkJs": true,
-		"esModuleInterop": true,
-		"forceConsistentCasingInFileNames": true,
-		"resolveJsonModule": true,
-		"skipLibCheck": true,
-		"sourceMap": true,
-		"strict": true,
-		"moduleResolution": "bundler"
-	}
-	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
-	// except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
-	//
-	// To make changes to top-level options such as include and exclude, we recommend extending
-	// the generated config; see https://svelte.dev/docs/kit/configuration#typescript
-}
-</file>
-
-<file path="vite.config.ts">
-import { sveltekit } from '@sveltejs/kit/vite';
-import { defineConfig } from 'vite';
-
-export default defineConfig({
-	plugins: [sveltekit()]
-});
-</file>
-
-<file path="vite.hermes.config.ts">
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-
-export default defineConfig({
-	plugins: [svelte()],
-	build: {
-		lib: {
-			entry: "./hermes-src/index.ts",
-			name: "SvelteHermes",
-			fileName: "bundle",
-			formats: ["iife"],
-		},
-		rollupOptions: {
-			external: [],
-			output: {
-				globals: {},
-			},
-		},
-		outDir: "hermes-dist",
-		minify: false,
-		sourcemap: false,
-	},
-});
+    scheme:
+      build:
+        targets:
+          SvelteHermes: all
+    postCompileScripts:
+      - name: Copy Bundle
+        script: |
+          cp "${PROJECT_DIR}/../ios/Resources/bundle.hbc" "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/"
+        shell: /bin/bash
 </file>
 
 </files>

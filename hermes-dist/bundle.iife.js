@@ -1431,6 +1431,15 @@
       name,
       typeof handler
     );
+    if (typeof handler === "function") {
+      element.attributes["__handler"] = handler;
+      console.log("[__AddEvent] Stored function");
+    } else if (handler && typeof handler === "object") {
+      console.log(
+        "[__AddEvent] Handler object keys:",
+        Object.keys(handler)
+      );
+    }
   };
   const renderer = createCustomRenderer({
     createFragment() {
@@ -1558,7 +1567,11 @@
       if (!match) return;
       const event2 = event_type_map[match[1]];
       const name = match[2];
-      __AddEvent(element, event2, name, {});
+      console.log("[addEventListener]", event2, name, typeof handler);
+      __AddEvent(element, event2, name, handler);
+      if (typeof globalThis.__AddEvent === "function") {
+        globalThis.__AddEvent(element, event2, name, handler);
+      }
     }
   });
   var root_1 = /* @__PURE__ */ template_fn([
@@ -1582,7 +1595,7 @@
             {
               e: "text",
               p: { class: "title" },
-              c: ["Svelte + Lynx Todo"]
+              c: ["Svelte + Hermes Todo"]
             },
             {
               e: "view",
@@ -1592,7 +1605,7 @@
                 {
                   e: "view",
                   p: { class: "button" },
-                  c: [{ e: "text", c: ["Add"] }]
+                  c: [{ e: "text", c: ["Add Todo"] }]
                 }
               ]
             }
@@ -1619,6 +1632,7 @@
       set(todo, e.detail.value, true);
     });
     event("bindtap", view_3, () => {
+      console.log("pressed");
       if (get(todo)) {
         todos.push({ todo: get(todo), done: false });
       }

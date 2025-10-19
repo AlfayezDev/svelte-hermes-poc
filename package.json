@@ -12,6 +12,7 @@
 		"hermes": "bun hermes:build && bun hermes:compile && bun hermes:run",
 		"ios:gen": "cd ios && xcodegen generate",
 		"ios:open": "open ios/*.xcodeproj",
+		"ios:hot": "bun hermes:build && bun hermes:compile && cp ios/Resources/bundle.hbc ~/Library/Developer/CoreSimulator/Devices/DEVICE_ID/data/Containers/Bundle/Application/APP_ID/SvelteHermes.app/",
 		"ios:setup": "bun ios:gen && bun ios:open",
 		"ios:bundle": "bun hermes:build && bun hermes:compile",
 		"ios:build": "xcodebuild -project ios/*.xcodeproj -scheme SvelteHermes -sdk iphonesimulator",

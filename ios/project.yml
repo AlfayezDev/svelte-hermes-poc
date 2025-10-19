@@ -17,6 +17,12 @@ targets:
       HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Frameworks/hermes/include
       CLANG_CXX_LANGUAGE_STANDARD: c++17
       CLANG_CXX_LIBRARY: libc++
-    preBuildScripts:
-      - script: cp "${PROJECT_DIR}/Resources/bundle.hbc" "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/"
-        name: Copy Bundle
+    scheme:
+      build:
+        targets:
+          SvelteHermes: all
+    postCompileScripts:
+      - name: Copy Bundle
+        script: |
+          cp "${PROJECT_DIR}/../ios/Resources/bundle.hbc" "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/"
+        shell: /bin/bash

@@ -104,8 +104,8 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 93B157D64D3D335ACC1B58E8 /* Build configuration list for PBXNativeTarget "SvelteHermes" */;
 			buildPhases = (
-				C28A79643F952CCA7C126211 /* Copy Bundle */,
 				90757ACB4F33ED0BDDE040BD /* Sources */,
+				C28A79643F952CCA7C126211 /* Copy Bundle */,
 				CADB773A2F9D35E5C34FC467 /* Frameworks */,
 				FA51328D1B2786D5520F67BD /* Embed Frameworks */,
 			);
@@ -164,8 +164,8 @@
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "cp \"${PROJECT_DIR}/Resources/bundle.hbc\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/\"";
+			shellPath = /bin/bash;
+			shellScript = "cp \"${PROJECT_DIR}/../ios/Resources/bundle.hbc\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

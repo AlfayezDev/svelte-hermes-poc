@@ -19,6 +19,15 @@ declare global {
 }
 
 // Mocks
+declare global {
+	function __AddEvent(
+		element: any,
+		event: string,
+		name: string,
+		handler: any,
+	): void;
+}
+
 if (typeof console === "undefined") {
 	globalThis.console = {
 		log: (...args: any[]) => print(...args),

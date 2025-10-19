@@ -20,11 +20,12 @@
 			/>
 			<view
 				onbindtap={() => {
+					console.log('pressed');
 					if (todo) {
 						todos.push({ todo, done: false });
 					}
 				}}
-				class="button"><text>Add</text></view
+				class="button"><text>Add Todo</text></view
 			>
 		</view>
 	</view>
