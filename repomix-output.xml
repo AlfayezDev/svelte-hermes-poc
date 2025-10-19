@@ -1,0 +1,3756 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: ios/Frameworks/hermes_headers/**
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+bin/
+  hermes-lit
+hermes-dist/
+  bundle.iife.js
+hermes-src/
+  index.ts
+  renderer.ts
+  test.svelte
+ios/
+  Frameworks/
+    hermes.xcframework/
+      ios-arm64/
+        hermes.framework/
+          Info.plist
+      ios-arm64_x86_64-maccatalyst/
+        hermes.framework/
+          Resources/
+            Info.plist
+          Versions/
+            0/
+              Resources/
+                Info.plist
+            Current/
+              Resources/
+                Info.plist
+      ios-arm64_x86_64-simulator/
+        hermes.framework/
+          Info.plist
+      tvos-arm64/
+        hermes.framework/
+          Info.plist
+      tvos-arm64_x86_64-simulator/
+        hermes.framework/
+          Info.plist
+      xros-arm64/
+        hermes.framework/
+          Info.plist
+      xros-arm64_x86_64-simulator/
+        hermes.framework/
+          Info.plist
+      Info.plist
+  Sources/
+    Bridge/
+      HermesBridge.h
+      HermesBridge.mm
+      SvelteHermes-Bridging-Header.h
+    AppDelegate.swift
+    ElementFactory.swift
+    Info.plist
+  SvelteHermes.xcodeproj/
+    project.xcworkspace/
+      contents.xcworkspacedata
+    xcuserdata/
+      malfayez.xcuserdatad/
+        xcschemes/
+          xcschememanagement.plist
+    project.pbxproj
+  project.yml
+src/
+  lib/
+    assets/
+      favicon.svg
+    index.ts
+  routes/
+    +layout.svelte
+    +page.svelte
+  app.d.ts
+  app.html
+static/
+  robots.txt
+.gitignore
+.npmrc
+.prettierignore
+.prettierrc
+eslint.config.js
+package.json
+README.md
+svelte.config.js
+tsconfig.json
+vite.config.ts
+vite.hermes.config.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="bin/hermes-lit">
+#!/usr/bin/env python
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the
+# LICENSE file in the root directory of this source tree.
+
+import os
+import sys
+
+# Make sure we can find the lit package.
+sys.path.insert(0, os.path.join("/Users/malfayez/Documents/git/hermes_workingdir/hermes/external/llvh", 'utils', 'lit'))
+
+if __name__=='__main__':
+    from lit.main import main
+    main({})
+</file>
+
+<file path="hermes-dist/bundle.iife.js">
+(function() {
+  "use strict";
+  const DEV = false;
+  var is_array = Array.isArray;
+  var index_of = Array.prototype.indexOf;
+  var get_descriptor = Object.getOwnPropertyDescriptor;
+  var object_prototype = Object.prototype;
+  var array_prototype = Array.prototype;
+  var get_prototype_of = Object.getPrototypeOf;
+  const DERIVED = 1 << 1;
+  const EFFECT = 1 << 2;
+  const RENDER_EFFECT = 1 << 3;
+  const BLOCK_EFFECT = 1 << 4;
+  const BRANCH_EFFECT = 1 << 5;
+  const ROOT_EFFECT = 1 << 6;
+  const BOUNDARY_EFFECT = 1 << 7;
+  const UNOWNED = 1 << 8;
+  const DISCONNECTED = 1 << 9;
+  const CLEAN = 1 << 10;
+  const DIRTY = 1 << 11;
+  const MAYBE_DIRTY = 1 << 12;
+  const INERT = 1 << 13;
+  const DESTROYED = 1 << 14;
+  const EFFECT_RAN = 1 << 15;
+  const EFFECT_TRANSPARENT = 1 << 16;
+  const HEAD_EFFECT = 1 << 19;
+  const EFFECT_HAS_DERIVED = 1 << 20;
+  const EFFECT_IS_UPDATING = 1 << 21;
+  const STATE_SYMBOL = Symbol("$state");
+  function equals(value) {
+    return value === this.v;
+  }
+  function not_equal(a, b) {
+    return a !== b;
+  }
+  function effect_update_depth_exceeded() {
+    {
+      throw new Error(`https://svelte.dev/e/effect_update_depth_exceeded`);
+    }
+  }
+  function state_descriptors_fixed() {
+    {
+      throw new Error(`https://svelte.dev/e/state_descriptors_fixed`);
+    }
+  }
+  function state_prototype_fixed() {
+    {
+      throw new Error(`https://svelte.dev/e/state_prototype_fixed`);
+    }
+  }
+  function state_unsafe_mutation() {
+    {
+      throw new Error(`https://svelte.dev/e/state_unsafe_mutation`);
+    }
+  }
+  let tracing_mode_flag = false;
+  const UNINITIALIZED = Symbol();
+  const NAMESPACE_SVG = "http://www.w3.org/2000/svg";
+  const NAMESPACE_MATHML = "http://www.w3.org/1998/Math/MathML";
+  let component_context = null;
+  function set_component_context(context) {
+    component_context = context;
+  }
+  function is_runes() {
+    return true;
+  }
+  function proxy(value) {
+    if (typeof value !== "object" || value === null || STATE_SYMBOL in value) {
+      return value;
+    }
+    const prototype = get_prototype_of(value);
+    if (prototype !== object_prototype && prototype !== array_prototype) {
+      return value;
+    }
+    var sources = /* @__PURE__ */ new Map();
+    var is_proxied_array = is_array(value);
+    var version = /* @__PURE__ */ state(0);
+    var reaction = active_reaction;
+    var with_parent = (fn) => {
+      var previous_reaction = active_reaction;
+      set_active_reaction(reaction);
+      var result = fn();
+      set_active_reaction(previous_reaction);
+      return result;
+    };
+    if (is_proxied_array) {
+      sources.set("length", /* @__PURE__ */ state(
+        /** @type {any[]} */
+        value.length
+      ));
+    }
+    return new Proxy(
+      /** @type {any} */
+      value,
+      {
+        defineProperty(_, prop, descriptor) {
+          if (!("value" in descriptor) || descriptor.configurable === false || descriptor.enumerable === false || descriptor.writable === false) {
+            state_descriptors_fixed();
+          }
+          var s = sources.get(prop);
+          if (s === void 0) {
+            s = with_parent(() => /* @__PURE__ */ state(descriptor.value));
+            sources.set(prop, s);
+          } else {
+            set(
+              s,
+              with_parent(() => proxy(descriptor.value))
+            );
+          }
+          return true;
+        },
+        deleteProperty(target, prop) {
+          var s = sources.get(prop);
+          if (s === void 0) {
+            if (prop in target) {
+              sources.set(
+                prop,
+                with_parent(() => /* @__PURE__ */ state(UNINITIALIZED))
+              );
+              update_version(version);
+            }
+          } else {
+            if (is_proxied_array && typeof prop === "string") {
+              var ls = (
+                /** @type {Source<number>} */
+                sources.get("length")
+              );
+              var n = Number(prop);
+              if (Number.isInteger(n) && n < ls.v) {
+                set(ls, n);
+              }
+            }
+            set(s, UNINITIALIZED);
+            update_version(version);
+          }
+          return true;
+        },
+        get(target, prop, receiver) {
+          if (prop === STATE_SYMBOL) {
+            return value;
+          }
+          var s = sources.get(prop);
+          var exists = prop in target;
+          if (s === void 0 && (!exists || get_descriptor(target, prop)?.writable)) {
+            s = with_parent(() => /* @__PURE__ */ state(proxy(exists ? target[prop] : UNINITIALIZED)));
+            sources.set(prop, s);
+          }
+          if (s !== void 0) {
+            var v = get(s);
+            return v === UNINITIALIZED ? void 0 : v;
+          }
+          return Reflect.get(target, prop, receiver);
+        },
+        getOwnPropertyDescriptor(target, prop) {
+          var descriptor = Reflect.getOwnPropertyDescriptor(target, prop);
+          if (descriptor && "value" in descriptor) {
+            var s = sources.get(prop);
+            if (s) descriptor.value = get(s);
+          } else if (descriptor === void 0) {
+            var source2 = sources.get(prop);
+            var value2 = source2?.v;
+            if (source2 !== void 0 && value2 !== UNINITIALIZED) {
+              return {
+                enumerable: true,
+                configurable: true,
+                value: value2,
+                writable: true
+              };
+            }
+          }
+          return descriptor;
+        },
+        has(target, prop) {
+          if (prop === STATE_SYMBOL) {
+            return true;
+          }
+          var s = sources.get(prop);
+          var has = s !== void 0 && s.v !== UNINITIALIZED || Reflect.has(target, prop);
+          if (s !== void 0 || active_effect !== null && (!has || get_descriptor(target, prop)?.writable)) {
+            if (s === void 0) {
+              s = with_parent(() => /* @__PURE__ */ state(has ? proxy(target[prop]) : UNINITIALIZED));
+              sources.set(prop, s);
+            }
+            var value2 = get(s);
+            if (value2 === UNINITIALIZED) {
+              return false;
+            }
+          }
+          return has;
+        },
+        set(target, prop, value2, receiver) {
+          var s = sources.get(prop);
+          var has = prop in target;
+          if (is_proxied_array && prop === "length") {
+            for (var i = value2; i < /** @type {Source<number>} */
+            s.v; i += 1) {
+              var other_s = sources.get(i + "");
+              if (other_s !== void 0) {
+                set(other_s, UNINITIALIZED);
+              } else if (i in target) {
+                other_s = with_parent(() => /* @__PURE__ */ state(UNINITIALIZED));
+                sources.set(i + "", other_s);
+              }
+            }
+          }
+          if (s === void 0) {
+            if (!has || get_descriptor(target, prop)?.writable) {
+              s = with_parent(() => /* @__PURE__ */ state(void 0));
+              set(
+                s,
+                with_parent(() => proxy(value2))
+              );
+              sources.set(prop, s);
+            }
+          } else {
+            has = s.v !== UNINITIALIZED;
+            set(
+              s,
+              with_parent(() => proxy(value2))
+            );
+          }
+          var descriptor = Reflect.getOwnPropertyDescriptor(target, prop);
+          if (descriptor?.set) {
+            descriptor.set.call(receiver, value2);
+          }
+          if (!has) {
+            if (is_proxied_array && typeof prop === "string") {
+              var ls = (
+                /** @type {Source<number>} */
+                sources.get("length")
+              );
+              var n = Number(prop);
+              if (Number.isInteger(n) && n >= ls.v) {
+                set(ls, n + 1);
+              }
+            }
+            update_version(version);
+          }
+          return true;
+        },
+        ownKeys(target) {
+          get(version);
+          var own_keys = Reflect.ownKeys(target).filter((key2) => {
+            var source3 = sources.get(key2);
+            return source3 === void 0 || source3.v !== UNINITIALIZED;
+          });
+          for (var [key, source2] of sources) {
+            if (source2.v !== UNINITIALIZED && !(key in target)) {
+              own_keys.push(key);
+            }
+          }
+          return own_keys;
+        },
+        setPrototypeOf() {
+          state_prototype_fixed();
+        }
+      }
+    );
+  }
+  function update_version(signal, d = 1) {
+    set(signal, signal.v + d);
+  }
+  function destroy_derived_effects(derived) {
+    var effects = derived.effects;
+    if (effects !== null) {
+      derived.effects = null;
+      for (var i = 0; i < effects.length; i += 1) {
+        destroy_effect(
+          /** @type {Effect} */
+          effects[i]
+        );
+      }
+    }
+  }
+  function get_derived_parent_effect(derived) {
+    var parent = derived.parent;
+    while (parent !== null) {
+      if ((parent.f & DERIVED) === 0) {
+        return (
+          /** @type {Effect} */
+          parent
+        );
+      }
+      parent = parent.parent;
+    }
+    return null;
+  }
+  function execute_derived(derived) {
+    var value;
+    var prev_active_effect = active_effect;
+    set_active_effect(get_derived_parent_effect(derived));
+    {
+      try {
+        destroy_derived_effects(derived);
+        value = update_reaction(derived);
+      } finally {
+        set_active_effect(prev_active_effect);
+      }
+    }
+    return value;
+  }
+  function update_derived(derived) {
+    var value = execute_derived(derived);
+    var status = (skip_reaction || (derived.f & UNOWNED) !== 0) && derived.deps !== null ? MAYBE_DIRTY : CLEAN;
+    set_signal_status(derived, status);
+    if (!derived.equals(value)) {
+      derived.v = value;
+      derived.wv = increment_write_version();
+    }
+  }
+  const old_values = /* @__PURE__ */ new Map();
+  function source(v, stack) {
+    var signal = {
+      f: 0,
+      // TODO ideally we could skip this altogether, but it causes type errors
+      v,
+      reactions: null,
+      equals,
+      rv: 0,
+      wv: 0
+    };
+    return signal;
+  }
+  // @__NO_SIDE_EFFECTS__
+  function state(v, stack) {
+    const s = source(v);
+    push_reaction_value(s);
+    return s;
+  }
+  function set(source2, value, should_proxy = false) {
+    if (active_reaction !== null && !untracking && is_runes() && (active_reaction.f & (DERIVED | BLOCK_EFFECT)) !== 0 && !reaction_sources?.includes(source2)) {
+      state_unsafe_mutation();
+    }
+    let new_value = should_proxy ? proxy(value) : value;
+    return internal_set(source2, new_value);
+  }
+  function internal_set(source2, value) {
+    if (!source2.equals(value)) {
+      var old_value = source2.v;
+      if (is_destroying_effect) {
+        old_values.set(source2, value);
+      } else {
+        old_values.set(source2, old_value);
+      }
+      source2.v = value;
+      if ((source2.f & DERIVED) !== 0) {
+        if ((source2.f & DIRTY) !== 0) {
+          execute_derived(
+            /** @type {Derived} */
+            source2
+          );
+        }
+        set_signal_status(source2, (source2.f & UNOWNED) === 0 ? CLEAN : MAYBE_DIRTY);
+      }
+      source2.wv = increment_write_version();
+      mark_reactions(source2, DIRTY);
+      if (active_effect !== null && (active_effect.f & CLEAN) !== 0 && (active_effect.f & (BRANCH_EFFECT | ROOT_EFFECT)) === 0) {
+        if (untracked_writes === null) {
+          set_untracked_writes([source2]);
+        } else {
+          untracked_writes.push(source2);
+        }
+      }
+    }
+    return value;
+  }
+  function mark_reactions(signal, status) {
+    var reactions = signal.reactions;
+    if (reactions === null) return;
+    var length = reactions.length;
+    for (var i = 0; i < length; i++) {
+      var reaction = reactions[i];
+      var flags = reaction.f;
+      if ((flags & DIRTY) !== 0) continue;
+      set_signal_status(reaction, status);
+      if ((flags & (CLEAN | UNOWNED)) !== 0) {
+        if ((flags & DERIVED) !== 0) {
+          mark_reactions(
+            /** @type {Derived} */
+            reaction,
+            MAYBE_DIRTY
+          );
+        } else {
+          schedule_effect(
+            /** @type {Effect} */
+            reaction
+          );
+        }
+      }
+    }
+  }
+  var next_sibling_getter;
+  // @__NO_SIDE_EFFECTS__
+  function get_next_sibling$1(node) {
+    return next_sibling_getter.call(node);
+  }
+  let is_throwing_error = false;
+  let is_flushing = false;
+  let last_scheduled_effect = null;
+  let is_updating_effect = false;
+  let is_destroying_effect = false;
+  function set_is_destroying_effect(value) {
+    is_destroying_effect = value;
+  }
+  let queued_root_effects = [];
+  let dev_effect_stack = [];
+  let active_reaction = null;
+  let untracking = false;
+  function set_active_reaction(reaction) {
+    active_reaction = reaction;
+  }
+  let active_effect = null;
+  function set_active_effect(effect) {
+    active_effect = effect;
+  }
+  let reaction_sources = null;
+  function push_reaction_value(value) {
+    if (active_reaction !== null && active_reaction.f & EFFECT_IS_UPDATING) {
+      if (reaction_sources === null) {
+        reaction_sources = [value];
+      } else {
+        reaction_sources.push(value);
+      }
+    }
+  }
+  let new_deps = null;
+  let skipped_deps = 0;
+  let untracked_writes = null;
+  function set_untracked_writes(value) {
+    untracked_writes = value;
+  }
+  let write_version = 1;
+  let read_version = 0;
+  let skip_reaction = false;
+  function increment_write_version() {
+    return ++write_version;
+  }
+  function check_dirtiness(reaction) {
+    var flags = reaction.f;
+    if ((flags & DIRTY) !== 0) {
+      return true;
+    }
+    if ((flags & MAYBE_DIRTY) !== 0) {
+      var dependencies = reaction.deps;
+      var is_unowned = (flags & UNOWNED) !== 0;
+      if (dependencies !== null) {
+        var i;
+        var dependency;
+        var is_disconnected = (flags & DISCONNECTED) !== 0;
+        var is_unowned_connected = is_unowned && active_effect !== null && !skip_reaction;
+        var length = dependencies.length;
+        if (is_disconnected || is_unowned_connected) {
+          var derived = (
+            /** @type {Derived} */
+            reaction
+          );
+          var parent = derived.parent;
+          for (i = 0; i < length; i++) {
+            dependency = dependencies[i];
+            if (is_disconnected || !dependency?.reactions?.includes(derived)) {
+              (dependency.reactions ??= []).push(derived);
+            }
+          }
+          if (is_disconnected) {
+            derived.f ^= DISCONNECTED;
+          }
+          if (is_unowned_connected && parent !== null && (parent.f & UNOWNED) === 0) {
+            derived.f ^= UNOWNED;
+          }
+        }
+        for (i = 0; i < length; i++) {
+          dependency = dependencies[i];
+          if (check_dirtiness(
+            /** @type {Derived} */
+            dependency
+          )) {
+            update_derived(
+              /** @type {Derived} */
+              dependency
+            );
+          }
+          if (dependency.wv > reaction.wv) {
+            return true;
+          }
+        }
+      }
+      if (!is_unowned || active_effect !== null && !skip_reaction) {
+        set_signal_status(reaction, CLEAN);
+      }
+    }
+    return false;
+  }
+  function propagate_error(error, effect) {
+    var current = effect;
+    while (current !== null) {
+      if ((current.f & BOUNDARY_EFFECT) !== 0) {
+        try {
+          current.fn(error);
+          return;
+        } catch {
+          current.f ^= BOUNDARY_EFFECT;
+        }
+      }
+      current = current.parent;
+    }
+    is_throwing_error = false;
+    throw error;
+  }
+  function should_rethrow_error(effect) {
+    return (effect.f & DESTROYED) === 0 && (effect.parent === null || (effect.parent.f & BOUNDARY_EFFECT) === 0);
+  }
+  function handle_error(error, effect, previous_effect, component_context2) {
+    if (is_throwing_error) {
+      if (previous_effect === null) {
+        is_throwing_error = false;
+      }
+      if (should_rethrow_error(effect)) {
+        throw error;
+      }
+      return;
+    }
+    if (previous_effect !== null) {
+      is_throwing_error = true;
+    }
+    propagate_error(error, effect);
+    if (should_rethrow_error(effect)) {
+      throw error;
+    }
+  }
+  function schedule_possible_effect_self_invalidation(signal, effect, root2 = true) {
+    var reactions = signal.reactions;
+    if (reactions === null) return;
+    for (var i = 0; i < reactions.length; i++) {
+      var reaction = reactions[i];
+      if (reaction_sources?.includes(signal)) continue;
+      if ((reaction.f & DERIVED) !== 0) {
+        schedule_possible_effect_self_invalidation(
+          /** @type {Derived} */
+          reaction,
+          effect,
+          false
+        );
+      } else if (effect === reaction) {
+        if (root2) {
+          set_signal_status(reaction, DIRTY);
+        } else if ((reaction.f & CLEAN) !== 0) {
+          set_signal_status(reaction, MAYBE_DIRTY);
+        }
+        schedule_effect(
+          /** @type {Effect} */
+          reaction
+        );
+      }
+    }
+  }
+  function update_reaction(reaction) {
+    var previous_deps = new_deps;
+    var previous_skipped_deps = skipped_deps;
+    var previous_untracked_writes = untracked_writes;
+    var previous_reaction = active_reaction;
+    var previous_skip_reaction = skip_reaction;
+    var previous_reaction_sources = reaction_sources;
+    var previous_component_context = component_context;
+    var previous_untracking = untracking;
+    var flags = reaction.f;
+    new_deps = /** @type {null | Value[]} */
+    null;
+    skipped_deps = 0;
+    untracked_writes = null;
+    skip_reaction = (flags & UNOWNED) !== 0 && (untracking || !is_updating_effect || active_reaction === null);
+    active_reaction = (flags & (BRANCH_EFFECT | ROOT_EFFECT)) === 0 ? reaction : null;
+    reaction_sources = null;
+    set_component_context(reaction.ctx);
+    var cleanup_renderer = void 0;
+    if ((reaction.f & DERIVED) === 0) {
+      var effect = (
+        /** @type {Effect} */
+        reaction
+      );
+      if (effect.renderer) {
+        cleanup_renderer = push_renderer(effect.renderer);
+      }
+    }
+    untracking = false;
+    read_version++;
+    reaction.f |= EFFECT_IS_UPDATING;
+    try {
+      var result = (
+        /** @type {Function} */
+        (0, reaction.fn)()
+      );
+      var deps = reaction.deps;
+      if (new_deps !== null) {
+        var i;
+        remove_reactions(reaction, skipped_deps);
+        if (deps !== null && skipped_deps > 0) {
+          deps.length = skipped_deps + new_deps.length;
+          for (i = 0; i < new_deps.length; i++) {
+            deps[skipped_deps + i] = new_deps[i];
+          }
+        } else {
+          reaction.deps = deps = new_deps;
+        }
+        if (!skip_reaction) {
+          for (i = skipped_deps; i < deps.length; i++) {
+            (deps[i].reactions ??= []).push(reaction);
+          }
+        }
+      } else if (deps !== null && skipped_deps < deps.length) {
+        remove_reactions(reaction, skipped_deps);
+        deps.length = skipped_deps;
+      }
+      if (is_runes() && untracked_writes !== null && !untracking && deps !== null && (reaction.f & (DERIVED | MAYBE_DIRTY | DIRTY)) === 0) {
+        for (i = 0; i < /** @type {Source[]} */
+        untracked_writes.length; i++) {
+          schedule_possible_effect_self_invalidation(
+            untracked_writes[i],
+            /** @type {Effect} */
+            reaction
+          );
+        }
+      }
+      if (previous_reaction !== null && previous_reaction !== reaction) {
+        read_version++;
+        if (untracked_writes !== null) {
+          if (previous_untracked_writes === null) {
+            previous_untracked_writes = untracked_writes;
+          } else {
+            previous_untracked_writes.push(.../** @type {Source[]} */
+            untracked_writes);
+          }
+        }
+      }
+      return result;
+    } finally {
+      new_deps = previous_deps;
+      skipped_deps = previous_skipped_deps;
+      untracked_writes = previous_untracked_writes;
+      active_reaction = previous_reaction;
+      skip_reaction = previous_skip_reaction;
+      reaction_sources = previous_reaction_sources;
+      set_component_context(previous_component_context);
+      cleanup_renderer?.();
+      untracking = previous_untracking;
+      reaction.f ^= EFFECT_IS_UPDATING;
+    }
+  }
+  function remove_reaction(signal, dependency) {
+    let reactions = dependency.reactions;
+    if (reactions !== null) {
+      var index = index_of.call(reactions, signal);
+      if (index !== -1) {
+        var new_length = reactions.length - 1;
+        if (new_length === 0) {
+          reactions = dependency.reactions = null;
+        } else {
+          reactions[index] = reactions[new_length];
+          reactions.pop();
+        }
+      }
+    }
+    if (reactions === null && (dependency.f & DERIVED) !== 0 && // Destroying a child effect while updating a parent effect can cause a dependency to appear
+    // to be unused, when in fact it is used by the currently-updating parent. Checking `new_deps`
+    // allows us to skip the expensive work of disconnecting and immediately reconnecting it
+    (new_deps === null || !new_deps.includes(dependency))) {
+      set_signal_status(dependency, MAYBE_DIRTY);
+      if ((dependency.f & (UNOWNED | DISCONNECTED)) === 0) {
+        dependency.f ^= DISCONNECTED;
+      }
+      destroy_derived_effects(
+        /** @type {Derived} **/
+        dependency
+      );
+      remove_reactions(
+        /** @type {Derived} **/
+        dependency,
+        0
+      );
+    }
+  }
+  function remove_reactions(signal, start_index) {
+    var dependencies = signal.deps;
+    if (dependencies === null) return;
+    for (var i = start_index; i < dependencies.length; i++) {
+      remove_reaction(signal, dependencies[i]);
+    }
+  }
+  function update_effect(effect) {
+    var flags = effect.f;
+    if ((flags & DESTROYED) !== 0) {
+      return;
+    }
+    set_signal_status(effect, CLEAN);
+    var previous_effect = active_effect;
+    var previous_component_context = component_context;
+    var was_updating_effect = is_updating_effect;
+    active_effect = effect;
+    is_updating_effect = true;
+    try {
+      if ((flags & BLOCK_EFFECT) !== 0) {
+        destroy_block_effect_children(effect);
+      } else {
+        destroy_effect_children(effect);
+      }
+      execute_effect_teardown(effect);
+      var teardown = update_reaction(effect);
+      effect.teardown = typeof teardown === "function" ? teardown : null;
+      effect.wv = write_version;
+      var deps = effect.deps;
+      var dep;
+      if (DEV && tracing_mode_flag && (effect.f & DIRTY) !== 0 && deps !== null) ;
+      if (DEV) ;
+    } catch (error) {
+      handle_error(error, effect, previous_effect, previous_component_context || effect.ctx);
+    } finally {
+      is_updating_effect = was_updating_effect;
+      active_effect = previous_effect;
+    }
+  }
+  function infinite_loop_guard() {
+    try {
+      effect_update_depth_exceeded();
+    } catch (error) {
+      if (last_scheduled_effect !== null) {
+        {
+          handle_error(error, last_scheduled_effect, null);
+        }
+      } else {
+        throw error;
+      }
+    }
+  }
+  function flush_queued_root_effects() {
+    var was_updating_effect = is_updating_effect;
+    try {
+      var flush_count = 0;
+      is_updating_effect = true;
+      while (queued_root_effects.length > 0) {
+        if (flush_count++ > 1e3) {
+          infinite_loop_guard();
+        }
+        var root_effects = queued_root_effects;
+        var length = root_effects.length;
+        queued_root_effects = [];
+        for (var i = 0; i < length; i++) {
+          var collected_effects = process_effects(root_effects[i]);
+          flush_queued_effects(collected_effects);
+        }
+        old_values.clear();
+      }
+    } finally {
+      is_flushing = false;
+      is_updating_effect = was_updating_effect;
+      last_scheduled_effect = null;
+    }
+  }
+  function flush_queued_effects(effects) {
+    var length = effects.length;
+    if (length === 0) return;
+    for (var i = 0; i < length; i++) {
+      var effect = effects[i];
+      if ((effect.f & (DESTROYED | INERT)) === 0) {
+        try {
+          if (check_dirtiness(effect)) {
+            update_effect(effect);
+            if (effect.deps === null && effect.first === null && effect.nodes_start === null) {
+              if (effect.teardown === null) {
+                unlink_effect(effect);
+              } else {
+                effect.fn = null;
+              }
+            }
+          }
+        } catch (error) {
+          handle_error(error, effect, null, effect.ctx);
+        }
+      }
+    }
+  }
+  function schedule_effect(signal) {
+    if (!is_flushing) {
+      is_flushing = true;
+      queueMicrotask(flush_queued_root_effects);
+    }
+    var effect = last_scheduled_effect = signal;
+    while (effect.parent !== null) {
+      effect = effect.parent;
+      var flags = effect.f;
+      if ((flags & (ROOT_EFFECT | BRANCH_EFFECT)) !== 0) {
+        if ((flags & CLEAN) === 0) return;
+        effect.f ^= CLEAN;
+      }
+    }
+    queued_root_effects.push(effect);
+  }
+  function process_effects(root2) {
+    var effects = [];
+    var effect = root2;
+    while (effect !== null) {
+      var flags = effect.f;
+      var is_branch = (flags & (BRANCH_EFFECT | ROOT_EFFECT)) !== 0;
+      var is_skippable_branch = is_branch && (flags & CLEAN) !== 0;
+      if (!is_skippable_branch && (flags & INERT) === 0) {
+        if ((flags & EFFECT) !== 0) {
+          effects.push(effect);
+        } else if (is_branch) {
+          effect.f ^= CLEAN;
+        } else {
+          try {
+            if (check_dirtiness(effect)) {
+              update_effect(effect);
+            }
+          } catch (error) {
+            handle_error(error, effect, null, effect.ctx);
+          }
+        }
+        var child = effect.first;
+        if (child !== null) {
+          effect = child;
+          continue;
+        }
+      }
+      var parent = effect.parent;
+      effect = effect.next;
+      while (effect === null && parent !== null) {
+        effect = parent.next;
+        parent = parent.parent;
+      }
+    }
+    return effects;
+  }
+  function get(signal) {
+    var flags = signal.f;
+    var is_derived = (flags & DERIVED) !== 0;
+    if (active_reaction !== null && !untracking) {
+      if (!reaction_sources?.includes(signal)) {
+        var deps = active_reaction.deps;
+        if (signal.rv < read_version) {
+          signal.rv = read_version;
+          if (new_deps === null && deps !== null && deps[skipped_deps] === signal) {
+            skipped_deps++;
+          } else if (new_deps === null) {
+            new_deps = [signal];
+          } else if (!skip_reaction || !new_deps.includes(signal)) {
+            new_deps.push(signal);
+          }
+        }
+      }
+    } else if (is_derived && /** @type {Derived} */
+    signal.deps === null && /** @type {Derived} */
+    signal.effects === null) {
+      var derived = (
+        /** @type {Derived} */
+        signal
+      );
+      var parent = derived.parent;
+      if (parent !== null && (parent.f & UNOWNED) === 0) {
+        derived.f ^= UNOWNED;
+      }
+    }
+    if (is_derived) {
+      derived = /** @type {Derived} */
+      signal;
+      if (check_dirtiness(derived)) {
+        update_derived(derived);
+      }
+    }
+    if (is_destroying_effect && old_values.has(signal)) {
+      return old_values.get(signal);
+    }
+    return signal.v;
+  }
+  const STATUS_MASK = -7169;
+  function set_signal_status(signal, status) {
+    signal.f = signal.f & STATUS_MASK | status;
+  }
+  function push_effect(effect, parent_effect) {
+    var parent_last = parent_effect.last;
+    if (parent_last === null) {
+      parent_effect.last = parent_effect.first = effect;
+    } else {
+      parent_last.next = effect;
+      effect.prev = parent_last;
+      parent_effect.last = effect;
+    }
+  }
+  function create_effect(type, fn, sync, push = true) {
+    var parent = active_effect;
+    var effect = {
+      ctx: component_context,
+      deps: null,
+      nodes_start: null,
+      nodes_end: null,
+      f: type | DIRTY,
+      first: null,
+      // we only need to update the renderer for render effects
+      renderer: (type & RENDER_EFFECT) !== 0 ? get_renderer() : void 0,
+      fn,
+      last: null,
+      next: null,
+      parent,
+      prev: null,
+      teardown: null,
+      transitions: null,
+      wv: 0
+    };
+    {
+      try {
+        update_effect(effect);
+        effect.f |= EFFECT_RAN;
+      } catch (e) {
+        destroy_effect(effect);
+        throw e;
+      }
+    }
+    var inert = effect.deps === null && effect.first === null && effect.nodes_start === null && effect.teardown === null && (effect.f & (EFFECT_HAS_DERIVED | BOUNDARY_EFFECT)) === 0;
+    if (!inert && push) {
+      if (parent !== null) {
+        push_effect(effect, parent);
+      }
+      if (active_reaction !== null && (active_reaction.f & DERIVED) !== 0) {
+        var derived = (
+          /** @type {Derived} */
+          active_reaction
+        );
+        (derived.effects ??= []).push(effect);
+      }
+    }
+    return effect;
+  }
+  function effect_root(fn) {
+    const effect = create_effect(ROOT_EFFECT, fn);
+    return () => {
+      destroy_effect(effect);
+    };
+  }
+  function block(fn, flags = 0) {
+    return create_effect(RENDER_EFFECT | BLOCK_EFFECT | flags, fn);
+  }
+  function branch(fn, push = true) {
+    return create_effect(RENDER_EFFECT | BRANCH_EFFECT, fn, true, push);
+  }
+  function execute_effect_teardown(effect) {
+    var teardown = effect.teardown;
+    if (teardown !== null) {
+      const previously_destroying_effect = is_destroying_effect;
+      const previous_reaction = active_reaction;
+      set_is_destroying_effect(true);
+      set_active_reaction(null);
+      try {
+        teardown.call(null);
+      } finally {
+        set_is_destroying_effect(previously_destroying_effect);
+        set_active_reaction(previous_reaction);
+      }
+    }
+  }
+  function destroy_effect_children(signal, remove_dom = false) {
+    var effect = signal.first;
+    signal.first = signal.last = null;
+    while (effect !== null) {
+      var next = effect.next;
+      if ((effect.f & ROOT_EFFECT) !== 0) {
+        effect.parent = null;
+      } else {
+        destroy_effect(effect, remove_dom);
+      }
+      effect = next;
+    }
+  }
+  function destroy_block_effect_children(signal) {
+    var effect = signal.first;
+    while (effect !== null) {
+      var next = effect.next;
+      if ((effect.f & BRANCH_EFFECT) === 0) {
+        destroy_effect(effect);
+      }
+      effect = next;
+    }
+  }
+  function destroy_effect(effect, remove_dom = true) {
+    var removed = false;
+    if ((remove_dom || (effect.f & HEAD_EFFECT) !== 0) && effect.nodes_start !== null) {
+      remove_effect_dom(
+        effect.nodes_start,
+        /** @type {TemplateNode} */
+        effect.nodes_end,
+        effect.renderer
+      );
+      removed = true;
+    }
+    destroy_effect_children(effect, remove_dom && !removed);
+    remove_reactions(effect, 0);
+    set_signal_status(effect, DESTROYED);
+    var transitions = effect.transitions;
+    if (transitions !== null) {
+      for (const transition of transitions) {
+        transition.stop();
+      }
+    }
+    execute_effect_teardown(effect);
+    var parent = effect.parent;
+    if (parent !== null && parent.first !== null) {
+      unlink_effect(effect);
+    }
+    effect.next = effect.prev = effect.teardown = effect.ctx = effect.deps = effect.fn = effect.nodes_start = effect.nodes_end = null;
+  }
+  function remove_effect_dom(node, end, renderer2) {
+    while (node !== null) {
+      var next = node === end ? null : (
+        /** @type {TemplateNode} */
+        (renderer2.getNextSibling ?? get_next_sibling$1)(node)
+      );
+      if (renderer2) {
+        renderer2.remove(node);
+      } else {
+        node.remove();
+      }
+      node = next;
+    }
+  }
+  function unlink_effect(effect) {
+    var parent = effect.parent;
+    var prev = effect.prev;
+    var next = effect.next;
+    if (prev !== null) prev.next = next;
+    if (next !== null) next.prev = prev;
+    if (parent !== null) {
+      if (parent.first === effect) parent.first = next;
+      if (parent.last === effect) parent.last = prev;
+    }
+  }
+  function pause_effect(effect, callback) {
+    var transitions = [];
+    pause_children(effect, transitions, true);
+    run_out_transitions(transitions, () => {
+      destroy_effect(effect);
+    });
+  }
+  function run_out_transitions(transitions, fn) {
+    var remaining = transitions.length;
+    if (remaining > 0) {
+      var check = () => --remaining || fn();
+      for (var transition of transitions) {
+        transition.out(check);
+      }
+    } else {
+      fn();
+    }
+  }
+  function pause_children(effect, transitions, local) {
+    if ((effect.f & INERT) !== 0) return;
+    effect.f ^= INERT;
+    if (effect.transitions !== null) {
+      for (const transition of effect.transitions) {
+        if (transition.is_global || local) {
+          transitions.push(transition);
+        }
+      }
+    }
+    var child = effect.first;
+    while (child !== null) {
+      var sibling2 = child.next;
+      var transparent = (child.f & EFFECT_TRANSPARENT) !== 0 || (child.f & BRANCH_EFFECT) !== 0;
+      pause_children(child, transitions, transparent ? local : false);
+      child = sibling2;
+    }
+  }
+  function key_block(node, get_key, render_fn) {
+    var anchor = node;
+    var key = UNINITIALIZED;
+    var effect;
+    var changed = not_equal;
+    block(() => {
+      if (changed(key, key = get_key())) {
+        if (effect) {
+          pause_effect(effect);
+        }
+        effect = branch(() => render_fn(anchor));
+      }
+    });
+  }
+  function create_text(value = "") {
+    return get_renderer()?.createTextNode(value);
+  }
+  // @__NO_SIDE_EFFECTS__
+  function get_first_child(node) {
+    return get_renderer()?.getFirstChild(node);
+  }
+  // @__NO_SIDE_EFFECTS__
+  function get_next_sibling(node) {
+    return get_renderer()?.getNextSibling(node);
+  }
+  function sibling(node, count = 1, is_text = false) {
+    let next_sibling = node;
+    while (count--) {
+      next_sibling = /** @type {TemplateNode} */
+      /* @__PURE__ */ get_next_sibling(next_sibling);
+    }
+    return next_sibling;
+  }
+  function create_element(tag, _namespace, is) {
+    let options = is ? { is } : void 0;
+    return get_renderer()?.createElement(tag, options);
+  }
+  function create_fragment() {
+    return get_renderer()?.createFragment();
+  }
+  function create_comment(data = "") {
+    return get_renderer()?.createComment(data);
+  }
+  function set_attribute(element, key, value = "") {
+    return get_renderer()?.setAttribute(element, key, value);
+  }
+  function assign_nodes(start, end) {
+    var effect = (
+      /** @type {Effect} */
+      active_effect
+    );
+    if (effect.nodes_start === null) {
+      effect.nodes_start = start;
+      effect.nodes_end = end;
+    }
+  }
+  function structure_to_fragment(structure, ns, namespace_stack = [], foreign_object_count = 0) {
+    var fragment = create_fragment();
+    for (var i = 0; i < structure.length; i += 1) {
+      var item = structure[i];
+      if (item == null || Array.isArray(item)) {
+        const data = item ? item[0] : "";
+        append(null, create_comment(data), fragment);
+      } else if (typeof item === "string") {
+        append(null, create_text(item), fragment);
+        continue;
+      } else {
+        let namespace = foreign_object_count > 0 ? void 0 : namespace_stack[namespace_stack.length - 1] ?? (item.e === "svg" ? NAMESPACE_SVG : item.e === "math" ? NAMESPACE_MATHML : void 0);
+        if (namespace !== namespace_stack[namespace_stack.length - 1]) {
+          namespace_stack.push(namespace);
+        }
+        var element = create_element(item.e, namespace, item.is);
+        for (var key in item.p) {
+          set_attribute(element, key, item.p[key]);
+        }
+        if (item.c) {
+          const elem_fragment = structure_to_fragment(
+            item.c,
+            ns,
+            namespace_stack,
+            element.tagName === "foreignObject" ? foreign_object_count + 1 : foreign_object_count
+          );
+          append(null, elem_fragment, element);
+        }
+        namespace_stack.pop();
+        append(null, element, fragment);
+      }
+    }
+    return fragment;
+  }
+  // @__NO_SIDE_EFFECTS__
+  function template_fn(structure, flags) {
+    var node;
+    return () => {
+      node = structure_to_fragment(structure);
+      node = /** @type {Node} */
+      /* @__PURE__ */ get_first_child(node);
+      {
+        assign_nodes(node, node);
+      }
+      return node;
+    };
+  }
+  function append(anchor, dom, parent) {
+    const renderer2 = get_renderer();
+    if (parent == null) {
+      parent = renderer2?.getParent(anchor);
+    }
+    renderer2?.insert(parent, dom, anchor);
+  }
+  let renderer$1 = null;
+  function get_renderer() {
+    return renderer$1;
+  }
+  function push_renderer($renderer) {
+    let old_renderer = renderer$1;
+    renderer$1 = $renderer;
+    return () => {
+      renderer$1 = old_renderer;
+    };
+  }
+  function event(name, element, handler) {
+    renderer$1?.addEventListener(element, name, handler);
+  }
+  function createCustomRenderer(renderer2) {
+    return {
+      ...renderer2,
+      /**
+       * @param {*} Component
+       * @param {*} options
+       */
+      render(Component, { target, props }) {
+        var cleanup = push_renderer(renderer2);
+        effect_root(() => {
+          var anchor = renderer2.createComment("");
+          renderer2.insert(target, anchor, null);
+          branch(() => {
+            Component(anchor, props);
+          });
+        });
+        cleanup();
+      }
+    };
+  }
+  let pageId;
+  const event_reg_xp = /^(bind|catch|capture-bind|capture-catch|global-bind)([A-Za-z]+)$/;
+  const event_type_map = {
+    bind: "bindEvent",
+    catch: "catchEvent",
+    "capture-bind": "capture-bind",
+    "capture-catch": "capture-catch",
+    "global-bind": "global-bindEvent"
+  };
+  const parents = /* @__PURE__ */ new WeakMap();
+  function set_page_id(id) {
+    pageId = id;
+  }
+  const create_element_map = /* @__PURE__ */ new Map([
+    [
+      "view",
+      (...view) => {
+        const el = {
+          kind: "view",
+          tagName: "view",
+          children: [],
+          attributes: {}
+        };
+        console.log(
+          "[view]",
+          JSON.stringify(view),
+          JSON.stringify(el)
+        );
+        return el;
+      }
+    ],
+    [
+      "scroll-view",
+      (...scrollView) => {
+        const el = {
+          kind: "scroll-view",
+          tagName: "scroll-view",
+          children: [],
+          attributes: {}
+        };
+        console.log(
+          "[scrollView]",
+          JSON.stringify(scrollView),
+          JSON.stringify(el)
+        );
+        return el;
+      }
+    ],
+    [
+      "text",
+      (...text) => {
+        const el = {
+          kind: "text",
+          tagName: "text",
+          children: [],
+          attributes: {}
+        };
+        console.log(
+          "[text]",
+          JSON.stringify(text),
+          JSON.stringify(el)
+        );
+        return el;
+      }
+    ],
+    [
+      "list",
+      (...list) => {
+        const el = {
+          kind: "list",
+          tagName: "list",
+          children: [],
+          attributes: {}
+        };
+        console.log(
+          "[list]",
+          JSON.stringify(list),
+          JSON.stringify(el)
+        );
+        return el;
+      }
+    ],
+    [
+      "image",
+      (...image) => {
+        const el = {
+          kind: "image",
+          tagName: "image",
+          children: [],
+          attributes: {}
+        };
+        console.log(
+          "[image]",
+          JSON.stringify(image),
+          JSON.stringify(el)
+        );
+        return el;
+      }
+    ]
+  ]);
+  const __CreateElement = (...p) => {
+    const el = {
+      kind: p[0] || "element",
+      tagName: p[0] || "element",
+      children: [],
+      attributes: {}
+    };
+    console.log("[__CreateElement]", JSON.stringify(p), JSON.stringify(el));
+    return el;
+  };
+  const __CreateRawText = (data) => {
+    const node = {
+      kind: "text",
+      tagName: "text",
+      children: [],
+      attributes: {},
+      data
+    };
+    console.log("[__CreateRawText]", data, JSON.stringify(node));
+    return node;
+  };
+  const __SetAttribute = (node, key, value) => {
+    console.log(
+      "[__SetAttribute]",
+      JSON.stringify(node),
+      key,
+      JSON.stringify(value)
+    );
+    if (node) node.attributes[key] = value;
+  };
+  const __FlushElementTree = (node) => {
+    console.log("[__FlushElementTree]", JSON.stringify(node));
+  };
+  const __CreateNonElement = (pageId2) => {
+    const el = {
+      kind: "comment",
+      tagName: "comment",
+      children: [],
+      attributes: {}
+    };
+    console.log("[__CreateNonElement]", pageId2, JSON.stringify(el));
+    return el;
+  };
+  const __FirstElement = (element) => {
+    const first = element?.children?.[0] || null;
+    console.log(
+      "[__FirstElement]",
+      JSON.stringify(element),
+      "->",
+      JSON.stringify(first)
+    );
+    return first;
+  };
+  const __NextElement = (element) => {
+    const parent = parents.get(element);
+    if (!parent || !parent.children) {
+      console.log(
+        "[__NextElement]",
+        JSON.stringify(element),
+        "-> null (no parent)"
+      );
+      return null;
+    }
+    const idx = parent.children.indexOf(element);
+    const next = parent.children[idx + 1] || null;
+    console.log(
+      "[__NextElement]",
+      JSON.stringify(element),
+      "->",
+      JSON.stringify(next)
+    );
+    return next;
+  };
+  const __InsertElementBefore = (parent, child, anchor) => {
+    console.log(
+      "[__InsertElementBefore] parent:",
+      JSON.stringify(parent),
+      "child:",
+      JSON.stringify(child),
+      "anchor:",
+      JSON.stringify(anchor)
+    );
+    if (!parent.children) parent.children = [];
+    if (anchor) {
+      const idx = parent.children.indexOf(anchor);
+      if (idx !== -1) {
+        parent.children.splice(idx, 0, child);
+        return;
+      }
+    }
+    parent.children.push(child);
+  };
+  const __RemoveElement = (parent, node) => {
+    console.log(
+      "[__RemoveElement] parent:",
+      JSON.stringify(parent),
+      "node:",
+      JSON.stringify(node)
+    );
+    if (parent.children) {
+      parent.children = parent.children.filter((el) => el !== node);
+    }
+  };
+  const __GetParent = (element) => {
+    const parent = parents.get(element) || null;
+    console.log(
+      "[__GetParent]",
+      JSON.stringify(element),
+      "->",
+      JSON.stringify(parent)
+    );
+    return parent;
+  };
+  const __AddEvent = (element, event2, name, handler) => {
+    console.log(
+      "[__AddEvent]",
+      JSON.stringify(element),
+      event2,
+      name,
+      typeof handler
+    );
+  };
+  const renderer = createCustomRenderer({
+    createFragment() {
+      return {
+        kind: "fragment",
+        children: []
+      };
+    },
+    setAttribute(element, key, value) {
+      console.log(
+        "[setAttribute]",
+        JSON.stringify(element),
+        key,
+        JSON.stringify(value)
+      );
+      if (element) element.attributes[key] = value;
+    },
+    createElement(name) {
+      const args = [pageId];
+      if (!create_element_map.has(name)) {
+        args.unshift(name);
+      }
+      if (name === "list") {
+        args.push(
+          (...args2) => console.log("component at index", args2)
+        );
+        args.push(
+          (...args2) => console.log("enqueue component", args2)
+        );
+      }
+      const element = (create_element_map.get(name) ?? __CreateElement)(...args);
+      return element;
+    },
+    createTextNode(data) {
+      return __CreateRawText(data);
+    },
+    setText(node, text) {
+      __SetAttribute(node, "text", text);
+      __FlushElementTree(node);
+    },
+    createComment() {
+      return __CreateNonElement(pageId);
+    },
+    getFirstChild(element) {
+      if (element.kind === "fragment") {
+        return element.children?.[0];
+      }
+      return __FirstElement(element) || void 0;
+    },
+    getNextSibling(element) {
+      const parent = parents.get(element);
+      if (parent && "kind" in parent && parent.kind === "fragment") {
+        const idx = parent.children?.findIndex(
+          (el) => el === element
+        );
+        return parent.children?.[idx + 1];
+      }
+      const sibling2 = __NextElement(element);
+      return sibling2 || void 0;
+    },
+    insert(parent, element, anchor) {
+      if (parent?.kind === "fragment") {
+        if (parent.children == null) {
+          parent.children = [];
+        }
+        if (element.kind === "fragment") {
+          for (let child of element.children || []) {
+            const idx = parent.children.findIndex(
+              (el) => el === anchor
+            );
+            parent.children.splice(
+              idx !== -1 ? idx : parent.children.length,
+              0,
+              child
+            );
+            parents.set(child, parent);
+          }
+        } else {
+          const idx = parent.children.findIndex(
+            (el) => el === anchor
+          );
+          parent.children.splice(
+            idx !== -1 ? idx : parent.children.length,
+            0,
+            element
+          );
+          parents.set(element, parent);
+        }
+      } else {
+        const children = element.children ?? [
+          element
+        ];
+        for (let child of children) {
+          __InsertElementBefore(
+            parent,
+            child,
+            anchor
+          );
+          parents.set(child, parent);
+        }
+        __FlushElementTree(parent);
+      }
+    },
+    remove(node) {
+      if (!node) return;
+      const parent = parents.get(node);
+      if (!parent) return;
+      if (parent.kind === "fragment") {
+        parent.children = parent.children?.filter(
+          (el) => el !== node
+        );
+      } else {
+        __RemoveElement(parent, node);
+        __FlushElementTree(parent);
+      }
+    },
+    getParent(element) {
+      return parents.get(element) ?? __GetParent(element) ?? void 0;
+    },
+    cloneNode(node) {
+      return { ...node, children: [...node.children] };
+    },
+    addEventListener(element, event_name, handler) {
+      let match = event_name.match(event_reg_xp);
+      if (!match) return;
+      const event2 = event_type_map[match[1]];
+      const name = match[2];
+      __AddEvent(element, event2, name, {});
+    }
+  });
+  var root_1 = /* @__PURE__ */ template_fn([
+    {
+      e: "image",
+      p: {
+        src: "https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
+      }
+    }
+  ]);
+  var root = /* @__PURE__ */ template_fn([
+    {
+      e: "view",
+      p: { class: "main" },
+      c: [
+        ,
+        {
+          e: "view",
+          p: { class: "add" },
+          c: [
+            {
+              e: "text",
+              p: { class: "title" },
+              c: ["Svelte + Lynx Todo"]
+            },
+            {
+              e: "view",
+              p: { class: "input" },
+              c: [
+                { e: "input" },
+                {
+                  e: "view",
+                  p: { class: "button" },
+                  c: [{ e: "text", c: ["Add"] }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]);
+  function Test($$anchor) {
+    var $$pop_renderer = push_renderer(renderer);
+    let todo = /* @__PURE__ */ state("");
+    let todos = proxy([]);
+    var view = root();
+    var node = /* @__PURE__ */ get_first_child(view);
+    key_block(node, () => todos.length, ($$anchor2) => {
+      var image = root_1();
+      append($$anchor2, image);
+    });
+    var view_1 = sibling(node);
+    var view_2 = sibling(/* @__PURE__ */ get_first_child(view_1));
+    var input = /* @__PURE__ */ get_first_child(view_2);
+    var view_3 = sibling(input);
+    event("bindinput", input, (e) => {
+      set(todo, e.detail.value, true);
+    });
+    event("bindtap", view_3, () => {
+      if (get(todo)) {
+        todos.push({ todo: get(todo), done: false });
+      }
+    });
+    append($$anchor, view);
+    $$pop_renderer();
+  }
+  if (typeof console === "undefined") {
+    globalThis.console = {
+      log: (...args) => print(...args),
+      warn: (...args) => print(...args),
+      error: (...args) => print(...args)
+    };
+  }
+  if (typeof __CreatePage === "undefined") {
+    globalThis.__CreatePage = (id, index) => {
+      console.log("[__CreatePage]", id, index);
+      return { id, index, kind: "page" };
+    };
+  }
+  if (typeof __GetElementUniqueID === "undefined") {
+    globalThis.__GetElementUniqueID = (page) => {
+      console.log("[__GetElementUniqueID]", page);
+      return page.id || "page-0";
+    };
+  }
+  globalThis.queueMicrotask = function(callback) {
+    Promise.resolve().then(callback);
+  };
+  globalThis.renderPage = function() {
+    let page = __CreatePage("0", 0);
+    let pageId2 = __GetElementUniqueID(page);
+    set_page_id(pageId2);
+    const fragment = renderer.createFragment();
+    renderer.render(Test, { target: fragment });
+    renderer.insert(page, fragment, null);
+  };
+  globalThis.updatePage = function() {
+  };
+  globalThis.processData = function() {
+  };
+  globalThis.runWorklet = function(value, params) {
+    if (typeof value === "function") {
+      value(...params);
+    }
+  };
+  renderPage();
+})();
+</file>
+
+<file path="hermes-src/index.ts">
+import Test from "./test.svelte";
+import renderer, { set_page_id } from "./renderer.js";
+
+type PageElement = unknown;
+type ElementID = string;
+
+declare global {
+	function __CreatePage(id: string, index: number): PageElement;
+	function __GetElementUniqueID(page: PageElement): ElementID;
+
+	var queueMicrotask: (callback: () => void) => void;
+	var renderPage: () => void;
+	var updatePage: () => void;
+	var processData: () => void;
+	var runWorklet: <T extends unknown[]>(
+		value: ((...args: T) => void) | unknown,
+		params: T,
+	) => void;
+}
+
+// Mocks
+if (typeof console === "undefined") {
+	globalThis.console = {
+		log: (...args: any[]) => print(...args),
+		warn: (...args: any[]) => print(...args),
+		error: (...args: any[]) => print(...args),
+	} as Console;
+}
+if (typeof __CreatePage === "undefined") {
+	globalThis.__CreatePage = (id: string, index: number) => {
+		console.log("[__CreatePage]", id, index);
+		return { id, index, kind: "page" };
+	};
+}
+
+if (typeof __GetElementUniqueID === "undefined") {
+	globalThis.__GetElementUniqueID = (page: any) => {
+		console.log("[__GetElementUniqueID]", page);
+		return page.id || "page-0";
+	};
+}
+
+globalThis.queueMicrotask = function (callback) {
+	Promise.resolve().then(callback);
+};
+
+globalThis.renderPage = function () {
+	let page = __CreatePage("0", 0);
+	let pageId = __GetElementUniqueID(page);
+	set_page_id(pageId);
+	const fragment = renderer.createFragment();
+	renderer.render(Test, { target: fragment });
+	renderer.insert(page, fragment, null);
+};
+
+globalThis.updatePage = function () {};
+globalThis.processData = function () {};
+globalThis.runWorklet = function (value, params) {
+	if (typeof value === "function") {
+		value(...params);
+	}
+};
+
+renderPage();
+</file>
+
+<file path="hermes-src/renderer.ts">
+//@ts-ignore
+import { createCustomRenderer } from "svelte/renderer";
+
+let pageId: string;
+
+const event_reg_xp =
+	/^(bind|catch|capture-bind|capture-catch|global-bind)([A-Za-z]+)$/;
+const event_type_map: Record<string, string> = {
+	bind: "bindEvent",
+	catch: "catchEvent",
+	"capture-bind": "capture-bind",
+	"capture-catch": "capture-catch",
+	"global-bind": "global-bindEvent",
+};
+
+interface ElementNode {
+	kind: string;
+	tagName: string;
+	children: ElementNode[];
+	attributes: Record<string, any>;
+	data?: string;
+}
+
+const parents = new WeakMap<ElementNode, ElementNode | FragmentNode>();
+
+export function set_page_id(id: string) {
+	pageId = id;
+}
+
+interface FragmentNode {
+	kind: "fragment";
+	children?: ElementNode[];
+}
+
+const create_element_map = new Map<string, (...args: any[]) => ElementNode>([
+	[
+		"view",
+		(...view) => {
+			const el = {
+				kind: "view",
+				tagName: "view",
+				children: [],
+				attributes: {},
+			};
+			console.log(
+				"[view]",
+				JSON.stringify(view),
+				JSON.stringify(el),
+			);
+			return el;
+		},
+	],
+	[
+		"scroll-view",
+		(...scrollView) => {
+			const el = {
+				kind: "scroll-view",
+				tagName: "scroll-view",
+				children: [],
+				attributes: {},
+			};
+			console.log(
+				"[scrollView]",
+				JSON.stringify(scrollView),
+				JSON.stringify(el),
+			);
+			return el;
+		},
+	],
+	[
+		"text",
+		(...text) => {
+			const el = {
+				kind: "text",
+				tagName: "text",
+				children: [],
+				attributes: {},
+			};
+			console.log(
+				"[text]",
+				JSON.stringify(text),
+				JSON.stringify(el),
+			);
+			return el;
+		},
+	],
+	[
+		"list",
+		(...list) => {
+			const el = {
+				kind: "list",
+				tagName: "list",
+				children: [],
+				attributes: {},
+			};
+			console.log(
+				"[list]",
+				JSON.stringify(list),
+				JSON.stringify(el),
+			);
+			return el;
+		},
+	],
+	[
+		"image",
+		(...image) => {
+			const el = {
+				kind: "image",
+				tagName: "image",
+				children: [],
+				attributes: {},
+			};
+			console.log(
+				"[image]",
+				JSON.stringify(image),
+				JSON.stringify(el),
+			);
+			return el;
+		},
+	],
+]);
+
+const __CreateElement = (...p: any[]): ElementNode => {
+	const el = {
+		kind: p[0] || "element",
+		tagName: p[0] || "element",
+		children: [],
+		attributes: {},
+	};
+	console.log("[__CreateElement]", JSON.stringify(p), JSON.stringify(el));
+	return el;
+};
+
+const __CreateRawText = (data: string): ElementNode => {
+	const node = {
+		kind: "text",
+		tagName: "text",
+		children: [],
+		attributes: {},
+		data,
+	};
+	console.log("[__CreateRawText]", data, JSON.stringify(node));
+	return node;
+};
+
+const __SetAttribute = (node: ElementNode, key: string, value: any) => {
+	console.log(
+		"[__SetAttribute]",
+		JSON.stringify(node),
+		key,
+		JSON.stringify(value),
+	);
+	if (node) node.attributes[key] = value;
+};
+
+const __FlushElementTree = (node: ElementNode | null) => {
+	console.log("[__FlushElementTree]", JSON.stringify(node));
+};
+
+const __CreateNonElement = (pageId: string): ElementNode => {
+	const el = {
+		kind: "comment",
+		tagName: "comment",
+		children: [],
+		attributes: {},
+	};
+	console.log("[__CreateNonElement]", pageId, JSON.stringify(el));
+	return el;
+};
+
+const __FirstElement = (element: ElementNode): ElementNode | null => {
+	const first = element?.children?.[0] || null;
+	console.log(
+		"[__FirstElement]",
+		JSON.stringify(element),
+		"->",
+		JSON.stringify(first),
+	);
+	return first;
+};
+
+const __NextElement = (element: ElementNode): ElementNode | null => {
+	const parent = parents.get(element) as ElementNode;
+	if (!parent || !parent.children) {
+		console.log(
+			"[__NextElement]",
+			JSON.stringify(element),
+			"-> null (no parent)",
+		);
+		return null;
+	}
+	const idx = parent.children.indexOf(element);
+	const next = parent.children[idx + 1] || null;
+	console.log(
+		"[__NextElement]",
+		JSON.stringify(element),
+		"->",
+		JSON.stringify(next),
+	);
+	return next;
+};
+
+const __InsertElementBefore = (
+	parent: ElementNode,
+	child: ElementNode,
+	anchor: ElementNode | null,
+) => {
+	console.log(
+		"[__InsertElementBefore] parent:",
+		JSON.stringify(parent),
+		"child:",
+		JSON.stringify(child),
+		"anchor:",
+		JSON.stringify(anchor),
+	);
+	if (!parent.children) parent.children = [];
+	if (anchor) {
+		const idx = parent.children.indexOf(anchor);
+		if (idx !== -1) {
+			parent.children.splice(idx, 0, child);
+			return;
+		}
+	}
+	parent.children.push(child);
+};
+
+const __RemoveElement = (parent: ElementNode, node: ElementNode) => {
+	console.log(
+		"[__RemoveElement] parent:",
+		JSON.stringify(parent),
+		"node:",
+		JSON.stringify(node),
+	);
+	if (parent.children) {
+		parent.children = parent.children.filter((el) => el !== node);
+	}
+};
+
+const __GetParent = (element: ElementNode): ElementNode | null => {
+	const parent = (parents.get(element) as ElementNode) || null;
+	console.log(
+		"[__GetParent]",
+		JSON.stringify(element),
+		"->",
+		JSON.stringify(parent),
+	);
+	return parent;
+};
+
+const __AddEvent = (
+	element: ElementNode,
+	event: string,
+	name: string,
+	handler: any,
+) => {
+	console.log(
+		"[__AddEvent]",
+		JSON.stringify(element),
+		event,
+		name,
+		typeof handler,
+	);
+};
+
+export default createCustomRenderer({
+	createFragment(): FragmentNode {
+		return {
+			kind: "fragment",
+			children: [],
+		};
+	},
+	setAttribute(element: ElementNode, key: string, value: any) {
+		console.log(
+			"[setAttribute]",
+			JSON.stringify(element),
+			key,
+			JSON.stringify(value),
+		);
+		if (element) element.attributes[key] = value;
+	},
+	createElement(name: string): ElementNode {
+		const args = [pageId];
+		if (!create_element_map.has(name)) {
+			args.unshift(name);
+		}
+		if (name === "list") {
+			args.push((...args: any[]) =>
+				console.log("component at index", args),
+			);
+			args.push((...args: any[]) =>
+				console.log("enqueue component", args),
+			);
+		}
+		const element = (
+			create_element_map.get(name) ?? __CreateElement
+		)(...args);
+		return element;
+	},
+	createTextNode(data: string): ElementNode {
+		return __CreateRawText(data);
+	},
+	setText(node: ElementNode, text: string) {
+		__SetAttribute(node, "text", text);
+		__FlushElementTree(node);
+	},
+	createComment(): ElementNode {
+		return __CreateNonElement(pageId);
+	},
+	getFirstChild(
+		element: ElementNode | FragmentNode,
+	): ElementNode | undefined {
+		if (element.kind === "fragment") {
+			return element.children?.[0];
+		}
+		return __FirstElement(element as ElementNode) || undefined;
+	},
+	getNextSibling(element: ElementNode): ElementNode | undefined {
+		const parent = parents.get(element);
+		if (parent && "kind" in parent && parent.kind === "fragment") {
+			const idx = parent.children?.findIndex(
+				(el) => el === element,
+			);
+			return parent.children?.[idx! + 1];
+		}
+		const sibling = __NextElement(element);
+		return sibling || undefined;
+	},
+	insert(
+		parent: ElementNode | FragmentNode,
+		element: ElementNode | FragmentNode,
+		anchor: ElementNode | null,
+	) {
+		if (parent?.kind === "fragment") {
+			if (parent.children == null) {
+				parent.children = [];
+			}
+			if (element.kind === "fragment") {
+				for (let child of element.children || []) {
+					const idx = parent.children.findIndex(
+						(el) => el === anchor,
+					);
+					parent.children.splice(
+						idx !== -1
+							? idx
+							: parent.children
+									.length,
+						0,
+						child,
+					);
+					parents.set(child, parent);
+				}
+			} else {
+				const idx = parent.children.findIndex(
+					(el) => el === anchor,
+				);
+				parent.children.splice(
+					idx !== -1
+						? idx
+						: parent.children.length,
+					0,
+					element as ElementNode,
+				);
+				parents.set(element as ElementNode, parent);
+			}
+		} else {
+			const children = (element as FragmentNode).children ?? [
+				element as ElementNode,
+			];
+			for (let child of children) {
+				__InsertElementBefore(
+					parent as ElementNode,
+					child,
+					anchor,
+				);
+				parents.set(child, parent);
+			}
+			__FlushElementTree(parent as ElementNode);
+		}
+	},
+	remove(node: ElementNode) {
+		if (!node) return;
+		const parent = parents.get(node);
+		if (!parent) return;
+		if (parent.kind === "fragment") {
+			parent.children = parent.children?.filter(
+				(el) => el !== node,
+			);
+		} else {
+			__RemoveElement(parent as ElementNode, node);
+			__FlushElementTree(parent as ElementNode);
+		}
+	},
+	getParent(element: ElementNode): ElementNode | undefined {
+		return (
+			(parents.get(element) as ElementNode) ??
+			__GetParent(element) ??
+			undefined
+		);
+	},
+	cloneNode(node: ElementNode): ElementNode {
+		return { ...node, children: [...node.children] };
+	},
+	addEventListener(
+		element: ElementNode,
+		event_name: string,
+		handler: any,
+	) {
+		let match = event_name.match(event_reg_xp);
+		if (!match) return;
+		const event = event_type_map[match[1]];
+		const name = match[2];
+		__AddEvent(element, event, name, {
+			type: "worklet",
+			value: handler,
+		});
+	},
+});
+</file>
+
+<file path="hermes-src/test.svelte">
+<svelte:options customRenderer="./renderer.ts" />
+
+<script>
+	let todo = $state('');
+	let todos = $state([]);
+</script>
+
+<view class="main">
+	{#key todos.length}
+		<image src="https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
+		></image>
+	{/key}
+	<view class="add">
+		<text class="title">Svelte + Lynx Todo</text>
+		<view class="input">
+			<input
+				onbindinput={(e) => {
+					todo = e.detail.value;
+				}}
+			/>
+			<view
+				onbindtap={() => {
+					if (todo) {
+						todos.push({ todo, done: false });
+					}
+				}}
+				class="button"><text>Add</text></view
+			>
+		</view>
+	</view>
+</view>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/ios-arm64/hermes.framework/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.iphoneos</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>15.1</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/ios-arm64_x86_64-maccatalyst/hermes.framework/Resources/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.catalyst</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.1</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/ios-arm64_x86_64-maccatalyst/hermes.framework/Versions/0/Resources/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.catalyst</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.1</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/ios-arm64_x86_64-maccatalyst/hermes.framework/Versions/Current/Resources/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.catalyst</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>15.1</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/ios-arm64_x86_64-simulator/hermes.framework/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.iphonesimulator</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>15.1</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/tvos-arm64/hermes.framework/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.appletvos</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>15.1</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/tvos-arm64_x86_64-simulator/hermes.framework/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.appletvsimulator</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>15.1</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/xros-arm64/hermes.framework/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.xros</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>1.0</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/xros-arm64_x86_64-simulator/hermes.framework/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>English</string>
+	<key>CFBundleExecutable</key>
+	<string>hermes</string>
+	<key>CFBundleIconFile</key>
+	<string></string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.hermesengine.xrsimulator</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string></string>
+	<key>CFBundlePackageType</key>
+	<string>FMWK</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.12.0</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>0.12.0</string>
+	<key>CSResourcesFileMapped</key>
+	<true/>
+	<key>MinimumOSVersion</key>
+	<string>1.0</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Frameworks/hermes.xcframework/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AvailableLibraries</key>
+	<array>
+		<dict>
+			<key>BinaryPath</key>
+			<string>hermes.framework/hermes</string>
+			<key>LibraryIdentifier</key>
+			<string>tvos-arm64</string>
+			<key>LibraryPath</key>
+			<string>hermes.framework</string>
+			<key>SupportedArchitectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>SupportedPlatform</key>
+			<string>tvos</string>
+		</dict>
+		<dict>
+			<key>BinaryPath</key>
+			<string>hermes.framework/hermes</string>
+			<key>LibraryIdentifier</key>
+			<string>xros-arm64</string>
+			<key>LibraryPath</key>
+			<string>hermes.framework</string>
+			<key>SupportedArchitectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>SupportedPlatform</key>
+			<string>xros</string>
+		</dict>
+		<dict>
+			<key>BinaryPath</key>
+			<string>hermes.framework/hermes</string>
+			<key>LibraryIdentifier</key>
+			<string>tvos-arm64_x86_64-simulator</string>
+			<key>LibraryPath</key>
+			<string>hermes.framework</string>
+			<key>SupportedArchitectures</key>
+			<array>
+				<string>arm64</string>
+				<string>x86_64</string>
+			</array>
+			<key>SupportedPlatform</key>
+			<string>tvos</string>
+			<key>SupportedPlatformVariant</key>
+			<string>simulator</string>
+		</dict>
+		<dict>
+			<key>BinaryPath</key>
+			<string>hermes.framework/hermes</string>
+			<key>LibraryIdentifier</key>
+			<string>xros-arm64_x86_64-simulator</string>
+			<key>LibraryPath</key>
+			<string>hermes.framework</string>
+			<key>SupportedArchitectures</key>
+			<array>
+				<string>arm64</string>
+				<string>x86_64</string>
+			</array>
+			<key>SupportedPlatform</key>
+			<string>xros</string>
+			<key>SupportedPlatformVariant</key>
+			<string>simulator</string>
+		</dict>
+		<dict>
+			<key>BinaryPath</key>
+			<string>hermes.framework/Versions/0/hermes</string>
+			<key>LibraryIdentifier</key>
+			<string>ios-arm64_x86_64-maccatalyst</string>
+			<key>LibraryPath</key>
+			<string>hermes.framework</string>
+			<key>SupportedArchitectures</key>
+			<array>
+				<string>arm64</string>
+				<string>x86_64</string>
+			</array>
+			<key>SupportedPlatform</key>
+			<string>ios</string>
+			<key>SupportedPlatformVariant</key>
+			<string>maccatalyst</string>
+		</dict>
+		<dict>
+			<key>BinaryPath</key>
+			<string>hermes.framework/hermes</string>
+			<key>LibraryIdentifier</key>
+			<string>ios-arm64</string>
+			<key>LibraryPath</key>
+			<string>hermes.framework</string>
+			<key>SupportedArchitectures</key>
+			<array>
+				<string>arm64</string>
+			</array>
+			<key>SupportedPlatform</key>
+			<string>ios</string>
+		</dict>
+		<dict>
+			<key>BinaryPath</key>
+			<string>hermes.framework/hermes</string>
+			<key>LibraryIdentifier</key>
+			<string>ios-arm64_x86_64-simulator</string>
+			<key>LibraryPath</key>
+			<string>hermes.framework</string>
+			<key>SupportedArchitectures</key>
+			<array>
+				<string>arm64</string>
+				<string>x86_64</string>
+			</array>
+			<key>SupportedPlatform</key>
+			<string>ios</string>
+			<key>SupportedPlatformVariant</key>
+			<string>simulator</string>
+		</dict>
+	</array>
+	<key>CFBundlePackageType</key>
+	<string>XFWK</string>
+	<key>XCFrameworkFormatVersion</key>
+	<string>1.0</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/Sources/Bridge/HermesBridge.h">
+#import <Foundation/Foundation.h>
+
+@interface HermesBridge : NSObject
+- (void)execute;
+@end
+</file>
+
+<file path="ios/Sources/Bridge/HermesBridge.mm">
+#import "HermesBridge.h"
+#import "hermes.h"
+
+using namespace facebook::hermes;
+using namespace facebook::jsi;
+
+@implementation HermesBridge {
+    std::shared_ptr<Runtime> _runtime;
+}
+
+- (instancetype)init {
+    if (self = [super init]) {
+        _runtime = makeHermesRuntime();
+        [self injectGlobals];
+    }
+    return self;
+}
+
+- (void)injectGlobals {
+    auto &rt = *_runtime;
+    
+    // __CreatePage
+    auto createPage = Function::createFromHostFunction(
+        rt,
+        PropNameID::forAscii(rt, "__CreatePage"),
+        2,
+        [](Runtime &rt, const Value &, const Value *args, size_t) -> Value {
+            NSLog(@"[__CreatePage] %s %d", args[0].toString(rt).utf8(rt).c_str(), (int)args[1].getNumber());
+            return Value(rt, Object(rt));
+        }
+    );
+    rt.global().setProperty(rt, "__CreatePage", createPage);
+    
+    // __GetElementUniqueID
+    auto getID = Function::createFromHostFunction(
+        rt,
+        PropNameID::forAscii(rt, "__GetElementUniqueID"),
+        1,
+        [](Runtime &rt, const Value &, const Value *args, size_t) -> Value {
+            return Value(rt, String::createFromAscii(rt, "page-0"));
+        }
+    );
+    rt.global().setProperty(rt, "__GetElementUniqueID", getID);
+    
+    // console.log
+    auto consoleLog = Function::createFromHostFunction(
+        rt,
+        PropNameID::forAscii(rt, "log"),
+        0,
+        [](Runtime &rt, const Value &, const Value *args, size_t count) -> Value {
+            for (size_t i = 0; i < count; i++) {
+                printf("%s ", args[i].toString(rt).utf8(rt).c_str());
+            }
+            printf("\n");
+            return Value::undefined();
+        }
+    );
+    auto console = Object(rt);
+    console.setProperty(rt, "log", consoleLog);
+    rt.global().setProperty(rt, "console", console);
+    
+    // Promise (basic)
+    rt.global().setProperty(rt, "Promise", rt.global().getProperty(rt, "Promise"));
+}
+
+- (void)execute {
+    NSString *path = [[NSBundle mainBundle] pathForResource:@"bundle" ofType:@"hbc"];
+    NSData *data = [NSData dataWithContentsOfFile:path];
+    
+    if (!data) {
+        NSLog(@"bundle.hbc not found");
+        return;
+    }
+    
+    auto buffer = std::make_shared<facebook::jsi::Buffer>((const uint8_t *)data.bytes, data.length);
+    _runtime->evaluateJavaScript(buffer, "bundle.hbc");
+}
+
+@end
+</file>
+
+<file path="ios/Sources/Bridge/SvelteHermes-Bridging-Header.h">
+#import "HermesBridge.h"
+</file>
+
+<file path="ios/Sources/AppDelegate.swift">
+import UIKit
+
+@main
+class AppDelegate: UIResponder, UIApplicationDelegate {
+    var window: UIWindow?
+    private var bridge: HermesBridge?
+    
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        window = UIWindow(frame: UIScreen.main.bounds)
+        bridge = HermesBridge()
+        bridge?.execute()
+        window?.makeKeyAndVisible()
+        return true
+    }
+}
+</file>
+
+<file path="ios/Sources/ElementFactory.swift">
+import UIKit
+
+class ElementNode {
+    let id: String
+    let kind: String
+    let view: UIView
+    var children: [ElementNode] = []
+    weak var parent: ElementNode?
+    var attributes: [String: Any] = [:]
+    
+    init(id: String, kind: String, view: UIView) {
+        self.id = id
+        self.kind = kind
+        self.view = view
+    }
+    
+    func setAttribute(key: String, value: Any) {
+        attributes[key] = value
+        switch key {
+        case "class":
+            applyClass(value as? String ?? "")
+        case "src":
+            if let imageView = view as? UIImageView, let url = value as? String {
+                loadImage(url: url, into: imageView)
+            }
+        case "text":
+            if let label = view as? UILabel {
+                label.text = value as? String
+            }
+        default:
+            break
+        }
+    }
+    
+    private func applyClass(_ className: String) {
+        // Basic styling
+        switch className {
+        case "main":
+            view.backgroundColor = .white
+        case "title":
+            if let label = view as? UILabel {
+                label.font = .boldSystemFont(ofSize: 24)
+            }
+        case "button":
+            view.backgroundColor = .systemBlue
+            view.layer.cornerRadius = 8
+        default:
+            break
+        }
+    }
+    
+    private func loadImage(url: String, into imageView: UIImageView) {
+        guard let imageUrl = URL(string: url) else { return }
+        URLSession.shared.dataTask(with: imageUrl) { data, _, _ in
+            guard let data = data, let image = UIImage(data: data) else { return }
+            DispatchQueue.main.async {
+                imageView.image = image
+            }
+        }.resume()
+    }
+    
+    func insertBefore(child: ElementNode, anchor: ElementNode?) {
+        child.parent = self
+        if let anchor = anchor, let index = children.firstIndex(where: { $0 === anchor }) {
+            children.insert(child, at: index)
+            view.insertSubview(child.view, at: index)
+        } else {
+            children.append(child)
+            view.addSubview(child.view)
+        }
+    }
+    
+    func removeChild(_ child: ElementNode) {
+        child.view.removeFromSuperview()
+        children.removeAll { $0 === child }
+        child.parent = nil
+    }
+}
+
+class ElementFactory {
+    func createPage(id: String, index: Int) -> ElementNode {
+        let view = UIView(frame: UIScreen.main.bounds)
+        return ElementNode(id: id, kind: "page", view: view)
+    }
+    
+    func createElement(type: String) -> ElementNode {
+        let view: UIView
+        switch type {
+        case "view": view = UIView()
+        case "text": view = UILabel()
+        case "image": view = UIImageView()
+        case "input": view = UITextField()
+        case "scroll-view": view = UIScrollView()
+        default: view = UIView()
+        }
+        return ElementNode(id: UUID().uuidString, kind: type, view: view)
+    }
+    
+    func createTextNode(text: String) -> ElementNode {
+        let label = UILabel()
+        label.text = text
+        return ElementNode(id: UUID().uuidString, kind: "text", view: label)
+    }
+    
+    func createComment() -> ElementNode {
+        let view = UIView()
+        view.isHidden = true
+        return ElementNode(id: UUID().uuidString, kind: "comment", view: view)
+    }
+}
+</file>
+
+<file path="ios/Sources/Info.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>$(PRODUCT_NAME)</string>
+    <key>CFBundleExecutable</key>
+    <string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleShortVersionString</key>
+    <string>1.0</string>
+    <key>UILaunchStoryboardName</key>
+    <string>LaunchScreen</string>
+</dict>
+</plist>
+</file>
+
+<file path="ios/SvelteHermes.xcodeproj/project.xcworkspace/contents.xcworkspacedata">
+<?xml version="1.0" encoding="UTF-8"?>
+<Workspace
+   version = "1.0">
+   <FileRef
+      location = "self:">
+   </FileRef>
+</Workspace>
+</file>
+
+<file path="ios/SvelteHermes.xcodeproj/xcuserdata/malfayez.xcuserdatad/xcschemes/xcschememanagement.plist">
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>SchemeUserState</key>
+	<dict>
+		<key>SvelteHermes.xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>0</integer>
+		</dict>
+	</dict>
+</dict>
+</plist>
+</file>
+
+<file path="ios/SvelteHermes.xcodeproj/project.pbxproj">
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		31FEBBAF19E02054557FEC8C /* hermes.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 09BEA53494FEB068F8FD0B52 /* hermes.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		3CA6312803F440709BFD435E /* hermes.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 09BEA53494FEB068F8FD0B52 /* hermes.xcframework */; };
+		54FE1068B99242A69F3DF454 /* ElementFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A0529434A8E0F405B1A4BC6 /* ElementFactory.swift */; };
+		A108AEA843DDD6612A03C37E /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD58EAD76C87C519D15E784 /* AppDelegate.swift */; };
+		A535C454E60AF11B099ABA5F /* HermesBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = 01EBD24AA21F4D3E84F375D0 /* HermesBridge.mm */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		1215582C580714517DA70C0C /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				31FEBBAF19E02054557FEC8C /* hermes.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		01EBD24AA21F4D3E84F375D0 /* HermesBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = HermesBridge.mm; sourceTree = "<group>"; };
+		09BEA53494FEB068F8FD0B52 /* hermes.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = hermes.xcframework; path = Frameworks/hermes.xcframework; sourceTree = "<group>"; };
+		0F310BFD7AFF2E356E30C07E /* HermesBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HermesBridge.h; sourceTree = "<group>"; };
+		3DC13B9DF41B8DC02488AC7F /* SvelteHermes.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SvelteHermes.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		494E9B9849235148543D57A2 /* SvelteHermes-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SvelteHermes-Bridging-Header.h"; sourceTree = "<group>"; };
+		52BC6C99CA3ECBF6DE78FD30 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7DD58EAD76C87C519D15E784 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		8A0529434A8E0F405B1A4BC6 /* ElementFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElementFactory.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		2CA4797DA634E14BCE75F1BB /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3CA6312803F440709BFD435E /* hermes.xcframework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1F59A3E92B8153D0261E614A /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				7DD58EAD76C87C519D15E784 /* AppDelegate.swift */,
+				8A0529434A8E0F405B1A4BC6 /* ElementFactory.swift */,
+				52BC6C99CA3ECBF6DE78FD30 /* Info.plist */,
+				9EBA9159145F9FD2F1189A58 /* Bridge */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		3C6F07C8F5CAEE293A5198AD /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				09BEA53494FEB068F8FD0B52 /* hermes.xcframework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		9EBA9159145F9FD2F1189A58 /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				0F310BFD7AFF2E356E30C07E /* HermesBridge.h */,
+				01EBD24AA21F4D3E84F375D0 /* HermesBridge.mm */,
+				494E9B9849235148543D57A2 /* SvelteHermes-Bridging-Header.h */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		C2AEDC7C5CDDB1EE1246E711 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				3DC13B9DF41B8DC02488AC7F /* SvelteHermes.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EC7B9C35359118A448048B7E = {
+			isa = PBXGroup;
+			children = (
+				1F59A3E92B8153D0261E614A /* Sources */,
+				3C6F07C8F5CAEE293A5198AD /* Frameworks */,
+				C2AEDC7C5CDDB1EE1246E711 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		502B7C2E2985F9B317C5632D /* SvelteHermes */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 935FBAACE5E5645F07098639 /* Build configuration list for PBXNativeTarget "SvelteHermes" */;
+			buildPhases = (
+				FF9E8034D5AC054CEE4FACD2 /* Sources */,
+				2CA4797DA634E14BCE75F1BB /* Frameworks */,
+				1215582C580714517DA70C0C /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SvelteHermes;
+			packageProductDependencies = (
+			);
+			productName = SvelteHermes;
+			productReference = 3DC13B9DF41B8DC02488AC7F /* SvelteHermes.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2A1529ACE3B2D03780DDC69F /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+			};
+			buildConfigurationList = 39E484145AB77109E9CB51ED /* Build configuration list for PBXProject "SvelteHermes" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = EC7B9C35359118A448048B7E;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				502B7C2E2985F9B317C5632D /* SvelteHermes */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FF9E8034D5AC054CEE4FACD2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A108AEA843DDD6612A03C37E /* AppDelegate.swift in Sources */,
+				54FE1068B99242A69F3DF454 /* ElementFactory.swift in Sources */,
+				A535C454E60AF11B099ABA5F /* HermesBridge.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		19F213443C09AA67D1C7BFDE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/Frameworks",
+					"\"Frameworks\"",
+				);
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/Frameworks/hermes_headers";
+				INFOPLIST_FILE = Sources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sveltehermes.SvelteHermes;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Bridge/SvelteHermes-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		1BB3D32583A463E6E627F61B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		54A6272419C361E6818AB9A2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/Frameworks",
+					"\"Frameworks\"",
+				);
+				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/Frameworks/hermes_headers";
+				INFOPLIST_FILE = Sources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.sveltehermes.SvelteHermes;
+				SDKROOT = iphoneos;
+				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Bridge/SvelteHermes-Bridging-Header.h";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E4A78650A36CD16C6275D53A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		39E484145AB77109E9CB51ED /* Build configuration list for PBXProject "SvelteHermes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1BB3D32583A463E6E627F61B /* Debug */,
+				E4A78650A36CD16C6275D53A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		935FBAACE5E5645F07098639 /* Build configuration list for PBXNativeTarget "SvelteHermes" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				54A6272419C361E6818AB9A2 /* Debug */,
+				19F213443C09AA67D1C7BFDE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2A1529ACE3B2D03780DDC69F /* Project object */;
+}
+</file>
+
+<file path="ios/project.yml">
+name: SvelteHermes
+options:
+  bundleIdPrefix: com.sveltehermes
+targets:
+  SvelteHermes:
+    type: application
+    platform: iOS
+    deploymentTarget: "13.0"
+    sources: [Sources]
+    resources: [Resources]
+    dependencies:
+      - framework: Frameworks/hermes.xcframework
+        embed: true
+    settings:
+      INFOPLIST_FILE: Sources/Info.plist
+      SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridge/SvelteHermes-Bridging-Header.h
+      CLANG_ENABLE_MODULES: YES
+      FRAMEWORK_SEARCH_PATHS: $(PROJECT_DIR)/Frameworks
+      HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Frameworks/hermes_headers
+      CLANG_CXX_LANGUAGE_STANDARD: c++17
+      CLANG_CXX_LIBRARY: libc++
+</file>
+
+<file path="src/lib/assets/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="107" height="128" viewBox="0 0 107 128"><title>svelte-logo</title><path d="M94.157 22.819c-10.4-14.885-30.94-19.297-45.792-9.835L22.282 29.608A29.92 29.92 0 0 0 8.764 49.65a31.5 31.5 0 0 0 3.108 20.231 30 30 0 0 0-4.477 11.183 31.9 31.9 0 0 0 5.448 24.116c10.402 14.887 30.942 19.297 45.791 9.835l26.083-16.624A29.92 29.92 0 0 0 98.235 78.35a31.53 31.53 0 0 0-3.105-20.232 30 30 0 0 0 4.474-11.182 31.88 31.88 0 0 0-5.447-24.116" style="fill:#ff3e00"/><path d="M45.817 106.582a20.72 20.72 0 0 1-22.237-8.243 19.17 19.17 0 0 1-3.277-14.503 18 18 0 0 1 .624-2.435l.49-1.498 1.337.981a33.6 33.6 0 0 0 10.203 5.098l.97.294-.09.968a5.85 5.85 0 0 0 1.052 3.878 6.24 6.24 0 0 0 6.695 2.485 5.8 5.8 0 0 0 1.603-.704L69.27 76.28a5.43 5.43 0 0 0 2.45-3.631 5.8 5.8 0 0 0-.987-4.371 6.24 6.24 0 0 0-6.698-2.487 5.7 5.7 0 0 0-1.6.704l-9.953 6.345a19 19 0 0 1-5.296 2.326 20.72 20.72 0 0 1-22.237-8.243 19.17 19.17 0 0 1-3.277-14.502 17.99 17.99 0 0 1 8.13-12.052l26.081-16.623a19 19 0 0 1 5.3-2.329 20.72 20.72 0 0 1 22.237 8.243 19.17 19.17 0 0 1 3.277 14.503 18 18 0 0 1-.624 2.435l-.49 1.498-1.337-.98a33.6 33.6 0 0 0-10.203-5.1l-.97-.294.09-.968a5.86 5.86 0 0 0-1.052-3.878 6.24 6.24 0 0 0-6.696-2.485 5.8 5.8 0 0 0-1.602.704L37.73 51.72a5.42 5.42 0 0 0-2.449 3.63 5.79 5.79 0 0 0 .986 4.372 6.24 6.24 0 0 0 6.698 2.486 5.8 5.8 0 0 0 1.602-.704l9.952-6.342a19 19 0 0 1 5.295-2.328 20.72 20.72 0 0 1 22.237 8.242 19.17 19.17 0 0 1 3.277 14.503 18 18 0 0 1-8.13 12.053l-26.081 16.622a19 19 0 0 1-5.3 2.328" style="fill:#fff"/></svg>
+</file>
+
+<file path="src/lib/index.ts">
+// place files you want to import through the `$lib` alias in this folder.
+</file>
+
+<file path="src/routes/+layout.svelte">
+<script lang="ts">
+	import favicon from '$lib/assets/favicon.svg';
+
+	let { children } = $props();
+</script>
+
+<svelte:head>
+	<link rel="icon" href={favicon} />
+</svelte:head>
+
+{@render children?.()}
+</file>
+
+<file path="src/routes/+page.svelte">
+<h1>Welcome to SvelteKit</h1>
+<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+</file>
+
+<file path="src/app.d.ts">
+// See https://svelte.dev/docs/kit/types#app.d.ts
+// for information about these interfaces
+declare global {
+	namespace App {
+		// interface Error {}
+		// interface Locals {}
+		// interface PageData {}
+		// interface PageState {}
+		// interface Platform {}
+	}
+}
+
+export {};
+</file>
+
+<file path="src/app.html">
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
+</file>
+
+<file path="static/robots.txt">
+# allow crawling everything by default
+User-agent: *
+Disallow:
+</file>
+
+<file path=".gitignore">
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+</file>
+
+<file path=".npmrc">
+engine-strict=true
+</file>
+
+<file path=".prettierignore">
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Miscellaneous
+/static/
+</file>
+
+<file path=".prettierrc">
+{
+	"useTabs": true,
+	"singleQuote": true,
+	"trailingComma": "none",
+	"printWidth": 100,
+	"plugins": ["prettier-plugin-svelte"],
+	"overrides": [
+		{
+			"files": "*.svelte",
+			"options": {
+				"parser": "svelte"
+			}
+		}
+	]
+}
+</file>
+
+<file path="eslint.config.js">
+import prettier from 'eslint-config-prettier';
+import { fileURLToPath } from 'node:url';
+import { includeIgnoreFile } from '@eslint/compat';
+import js from '@eslint/js';
+import svelte from 'eslint-plugin-svelte';
+import { defineConfig } from 'eslint/config';
+import globals from 'globals';
+import ts from 'typescript-eslint';
+import svelteConfig from './svelte.config.js';
+
+const gitignorePath = fileURLToPath(new URL('./.gitignore', import.meta.url));
+
+export default defineConfig(
+	includeIgnoreFile(gitignorePath),
+	js.configs.recommended,
+	...ts.configs.recommended,
+	...svelte.configs.recommended,
+	prettier,
+	...svelte.configs.prettier,
+	{
+		languageOptions: {
+			globals: { ...globals.browser, ...globals.node }
+		},
+		rules: {
+			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
+			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
+			'no-undef': 'off'
+		}
+	},
+	{
+		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
+		languageOptions: {
+			parserOptions: {
+				projectService: true,
+				extraFileExtensions: ['.svelte'],
+				parser: ts.parser,
+				svelteConfig
+			}
+		}
+	}
+);
+</file>
+
+<file path="package.json">
+{
+	"name": "svelte-hermes",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"hermes:build": "vite build --config vite.hermes.config.ts",
+		"hermes:compile": "./bin/hermesc -emit-binary -out ./ios/Resources/bundle.hbc ./hermes-dist/bundle.iife.js",
+		"hermes:run": "./bin/hermes ./ios/Resources/bundle.hbc",
+		"hermes": "bun hermes:build && bun hermes:compile && bun hermes:run",
+		"ios:gen": "cd ios && xcodegen generate",
+		"ios:open": "open ios/SvelteHermes.xcodeproj",
+		"ios:setup": "bun ios:gen && bun ios:open",
+		"ios:bundle": "bun hermes:build && bun hermes:compile",
+		"ios:build": "xcodebuild -project ios/SvelteHermes.xcodeproj -scheme SvelteHermes -sdk iphonesimulator",
+		"ios:run": "bun ios:bundle && bun ios:build",
+		"ios": "bun ios:bundle && bun ios:gen && bun ios:build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"format": "prettier --write .",
+		"lint": "prettier --check . && eslint ."
+	},
+	"devDependencies": {
+		"@eslint/compat": "^1.4.0",
+		"@eslint/js": "^9.36.0",
+		"@sveltejs/adapter-auto": "^6.1.0",
+		"@sveltejs/kit": "^2.43.2",
+		"@sveltejs/vite-plugin-svelte": "^6.2.0",
+		"@types/node": "^22",
+		"eslint": "^9.36.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.12.4",
+		"globals": "^16.4.0",
+		"prettier": "^3.6.2",
+		"prettier-plugin-svelte": "^3.4.0",
+		"svelte": "file:svelte-5.28.1.tgz",
+		"svelte-check": "^4.3.2",
+		"typescript": "^5.9.2",
+		"typescript-eslint": "^8.44.1",
+		"vite": "^7.1.7"
+	}
+}
+</file>
+
+<file path="README.md">
+# sv
+
+Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+
+## Creating a project
+
+If you're seeing this, you've probably already done this step. Congrats!
+
+```sh
+# create a new project in the current directory
+npx sv create
+
+# create a new project in my-app
+npx sv create my-app
+```
+
+## Developing
+
+Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+
+```sh
+npm run dev
+
+# or start the server and open the app in a new browser tab
+npm run dev -- --open
+```
+
+## Building
+
+To create a production version of your app:
+
+```sh
+npm run build
+```
+
+You can preview the production build with `npm run preview`.
+
+> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+</file>
+
+<file path="svelte.config.js">
+import adapter from '@sveltejs/adapter-auto';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+
+/** @type {import('@sveltejs/kit').Config} */
+const config = {
+	// Consult https://svelte.dev/docs/kit/integrations
+	// for more information about preprocessors
+	preprocess: vitePreprocess(),
+
+	kit: {
+		// adapter-auto only supports some environments, see https://svelte.dev/docs/kit/adapter-auto for a list.
+		// If your environment is not supported, or you settled on a specific environment, switch out the adapter.
+		// See https://svelte.dev/docs/kit/adapters for more information about adapters.
+		adapter: adapter()
+	}
+};
+
+export default config;
+</file>
+
+<file path="tsconfig.json">
+{
+	"extends": "./.svelte-kit/tsconfig.json",
+	"compilerOptions": {
+		"allowJs": true,
+		"checkJs": true,
+		"esModuleInterop": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"skipLibCheck": true,
+		"sourceMap": true,
+		"strict": true,
+		"moduleResolution": "bundler"
+	}
+	// Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
+	// except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
+	//
+	// To make changes to top-level options such as include and exclude, we recommend extending
+	// the generated config; see https://svelte.dev/docs/kit/configuration#typescript
+}
+</file>
+
+<file path="vite.config.ts">
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+	plugins: [sveltekit()]
+});
+</file>
+
+<file path="vite.hermes.config.ts">
+import { defineConfig } from "vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+
+export default defineConfig({
+	plugins: [svelte()],
+	build: {
+		lib: {
+			entry: "./hermes-src/index.ts",
+			name: "SvelteHermes",
+			fileName: "bundle",
+			formats: ["iife"],
+		},
+		rollupOptions: {
+			external: [],
+			output: {
+				globals: {},
+			},
+		},
+		outDir: "hermes-dist",
+		minify: false,
+		sourcemap: false,
+	},
+});
+</file>
+
+</files>

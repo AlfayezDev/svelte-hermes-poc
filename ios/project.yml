@@ -1,0 +1,20 @@
+name: SvelteNativeApp
+options:
+  bundleIdPrefix: com.sveltehermes
+targets:
+  SvelteHermes:
+    type: application
+    platform: iOS
+    deploymentTarget: "13.0"
+    sources: [Sources]
+    resources: [Resources]
+    dependencies:
+      - framework: Frameworks/hermes/Library/Frameworks/universal/hermesvm.xcframework
+        embed: true
+    settings:
+      INFOPLIST_FILE: Sources/Info.plist
+      SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridge/SvelteHermes-Bridging-Header.h
+      CLANG_ENABLE_MODULES: YES
+      HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Frameworks/hermes/include
+      CLANG_CXX_LANGUAGE_STANDARD: c++17
+      CLANG_CXX_LIBRARY: libc++
