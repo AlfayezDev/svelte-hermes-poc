@@ -11,7 +11,7 @@
 		></image>
 	{/key}
 	<view class="add">
-		<text class="title">Svelte + Lynx Todo</text>
+		<text class="title">Svelte + Hermes Todo</text>
 		<view class="input">
 			<input
 				onbindinput={(e) => {

@@ -7,7 +7,6 @@ targets:
     platform: iOS
     deploymentTarget: "13.0"
     sources: [Sources]
-    resources: [Resources]
     dependencies:
       - framework: Frameworks/hermes/Library/Frameworks/universal/hermesvm.xcframework
         embed: true
@@ -18,3 +17,6 @@ targets:
       HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Frameworks/hermes/include
       CLANG_CXX_LANGUAGE_STANDARD: c++17
       CLANG_CXX_LIBRARY: libc++
+    preBuildScripts:
+      - script: cp "${PROJECT_DIR}/Resources/bundle.hbc" "${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/"
+        name: Copy Bundle
