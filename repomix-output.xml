@@ -84,6 +84,7 @@ README.md
 svelte.config.js
 tsconfig.json
 vite.config.ts
+vite.hermes.config.ts
 </directory_structure>
 
 <files>
@@ -1497,39 +1498,38 @@ targets:
         shell: /bin/bash
 </file>
 
-<file path="hermes-src/test.svelte">
-<svelte:options customRenderer="./renderer.ts" />
+<file path="vite.hermes.config.ts">
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { defineConfig } from "vite";
+import { execSync } from "child_process";
+import fs from "fs";
 
-<script>
-	let todo = $state('');
-	let todos = $state([]);
-</script>
-
-<view class="main">
-	{#key todos.length}
-		<image src="https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
-		></image>
-	{/key}
-	<view class="add">
-		<text class="title">Svelte + Hermes Todo</text>
-		<view class="input">
-			<input
-				onbindinput={(e) => {
-					todo = e.detail.value;
-				}}
-			/>
-			<view
-				onbindtap={() => {
-					console.log('pressed');
-					if (todo) {
-						todos.push({ todo, done: false });
-					}
-				}}
-				class="button"><text>Add Todo 123 </text></view
-			>
-		</view>
-	</view>
-</view>
+export default defineConfig({
+	plugins: [
+		svelte(),
+		{
+			name: "hermes-compile",
+			closeBundle() {
+				execSync(
+					`./bin/hermesc -emit-binary -out ./static/bundle.hbc .hermes/bundle.iife.js`,
+				);
+				fs.rmSync(".hermes", { recursive: true });
+				console.log("✅ bundle.hbc");
+			},
+		},
+	],
+	build: {
+		lib: {
+			entry: "./hermes-src/index.ts",
+			name: "SvelteHermes",
+			fileName: "bundle",
+			formats: ["iife"],
+		},
+		outDir: ".hermes",
+		minify: false,
+		watch: {},
+	},
+});
 </file>
 
 <file path="ios/Sources/Bridge/HermesBridge.h">
@@ -1774,104 +1774,39 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 </file>
 
-<file path="package.json">
-{
-	"name": "svelte-hermes",
-	"private": true,
-	"version": "0.0.1",
-	"type": "module",
-	"scripts": {
-		"dev": "vite dev",
-		"build": "vite build",
-		"preview": "vite preview --host",
-		"ios:gen": "cd ios && xcodegen generate",
-		"ios:build": "xcodebuild -project ios/*.xcodeproj -scheme SvelteHermes -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -derivedDataPath ios/build build",
-		"ios:install": "xcrun simctl install booted ios/build/Build/Products/Debug-iphonesimulator/SvelteHermes.app",
-		"ios:launch": "xcrun simctl launch booted com.sveltehermes.SvelteHermes",
-		"ios:server": "vite dev --host",
-		"ios:setup": "test -f ios/*.xcodeproj/project.pbxproj || bun ios:gen",
-		"ios": "bun ios:server & sleep 3 && bun ios:setup && bun ios:build && bun ios:install && bun ios:launch",
-		"ios:open": "bun ios:gen && open ios/*.xcodeproj",
-		"ios:clean": "rm -rf ios/*.xcodeproj",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-		"format": "prettier --write .",
-		"lint": "prettier --check . && eslint ."
-	},
-	"devDependencies": {
-		"@eslint/compat": "^1.4.0",
-		"@eslint/js": "^9.36.0",
-		"@sveltejs/adapter-auto": "^6.1.0",
-		"@sveltejs/kit": "^2.43.2",
-		"@sveltejs/vite-plugin-svelte": "^6.2.0",
-		"@types/node": "^22",
-		"concurrently": "^9.2.1",
-		"eslint": "^9.36.0",
-		"eslint-config-prettier": "^10.1.8",
-		"eslint-plugin-svelte": "^3.12.4",
-		"globals": "^16.4.0",
-		"prettier": "^3.6.2",
-		"prettier-plugin-svelte": "^3.4.0",
-		"svelte": "file:svelte-5.28.1.tgz",
-		"svelte-check": "^4.3.2",
-		"typescript": "^5.9.2",
-		"typescript-eslint": "^8.44.1",
-		"vite": "^7.1.7"
-	}
-}
-</file>
+<file path="hermes-src/test.svelte">
+<svelte:options customRenderer="./renderer.ts" />
 
-<file path="vite.config.ts">
-import { defineConfig } from "vite";
-import { svelte } from "@sveltejs/vite-plugin-svelte";
-import { sveltekit } from "@sveltejs/kit/vite";
-import { build } from "vite";
-import { execSync } from "child_process";
-import fs from "fs";
-import path from "path";
+<script>
+	let todo = $state('');
+	let todos = $state([]);
+</script>
 
-export default defineConfig({
-	plugins: [
-		sveltekit(),
-		{
-			name: "hermes-build",
-			apply: "build" as const,
-			async closeBundle() {
-				console.log("\n🔨 Building Hermes bundle...");
-
-				const tmp = path.join(process.cwd(), ".hermes");
-
-				await build({
-					plugins: [svelte()],
-					build: {
-						lib: {
-							entry: "./hermes-src/index.ts",
-							name: "SvelteHermes",
-							fileName: "bundle",
-							formats: ["iife"],
-						},
-						outDir: tmp,
-						minify: false,
-						sourcemap: false,
-					},
-				});
-
-				console.log("🔨 Compiling to HBC...");
-				execSync(
-					`./bin/hermesc -emit-binary -out ./static/bundle.hbc ${tmp}/bundle.iife.js`,
-				);
-
-				// Cleanup
-				fs.rmSync(tmp, {
-					recursive: true,
-					force: true,
-				});
-
-				console.log("✅ static/bundle.hbc\n");
-			},
-		},
-	],
-});
+<view class="main">
+	{#key todos.length}
+		<image src="https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
+		></image>
+	{/key}
+	<view class="add">
+		<text class="title">Svelte </text>
+		<view class="input">
+			<input
+				onbindinput={(e) => {
+					todo = e.detail.value;
+				}}
+			/>
+			<view
+				onbindtap={() => {
+					console.log('pressed');
+					if (todo) {
+						todos.push({ todo, done: false });
+					}
+				}}
+				class="button"><text>Add Todo </text></view
+			>
+		</view>
+	</view>
+</view>
 </file>
 
 <file path="ios/Sources/Bridge/HermesBridge.mm">
@@ -2075,6 +2010,64 @@ Thumbs.db
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 ios/build
+</file>
+
+<file path="package.json">
+{
+	"name": "svelte-hermes",
+	"private": true,
+	"version": "0.0.1",
+	"type": "module",
+	"scripts": {
+		"dev": "vite dev",
+		"dev:hermes": "vite build --config vite.hermes.config.ts --watch",
+		"build": "vite build",
+		"build:hermes": "vite build --config vite.hermes.config.ts",
+		"preview": "vite preview --host",
+		"ios:gen": "cd ios && xcodegen generate",
+		"ios:build": "xcodebuild -project ios/*.xcodeproj -scheme SvelteHermes -sdk iphonesimulator -destination 'platform=iOS Simulator,name=iPhone 16 Pro' -derivedDataPath ios/build build",
+		"ios:install": "xcrun simctl install booted ios/build/Build/Products/Debug-iphonesimulator/SvelteHermes.app",
+		"ios:launch": "xcrun simctl launch booted com.sveltehermes.SvelteHermes",
+		"ios:server": "concurrently \"bun dev\" \"bun dev:hermes\"",
+		"ios:setup": "test -f ios/*.xcodeproj/project.pbxproj || bun ios:gen",
+		"ios": "bun ios:setup && concurrently \"bun ios:server\" \"sleep 3 && bun ios:build && bun ios:install && bun ios:launch\"",
+		"ios:open": "bun ios:gen && open ios/*.xcodeproj",
+		"ios:clean": "rm -rf ios/*.xcodeproj",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"format": "prettier --write .",
+		"lint": "prettier --check . && eslint ."
+	},
+	"devDependencies": {
+		"@eslint/compat": "^1.4.0",
+		"@eslint/js": "^9.36.0",
+		"@sveltejs/adapter-auto": "^6.1.0",
+		"@sveltejs/kit": "^2.43.2",
+		"@sveltejs/vite-plugin-svelte": "^6.2.0",
+		"@types/node": "^22",
+		"concurrently": "^9.2.1",
+		"eslint": "^9.36.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.12.4",
+		"globals": "^16.4.0",
+		"prettier": "^3.6.2",
+		"prettier-plugin-svelte": "^3.4.0",
+		"svelte": "file:svelte-5.28.1.tgz",
+		"svelte-check": "^4.3.2",
+		"typescript": "^5.9.2",
+		"typescript-eslint": "^8.44.1",
+		"vite": "^7.1.7"
+	}
+}
+</file>
+
+<file path="vite.config.ts">
+import { sveltekit } from "@sveltejs/kit/vite";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+	plugins: [sveltekit()],
+});
 </file>
 
 </files>
