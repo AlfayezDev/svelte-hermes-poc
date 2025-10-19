@@ -1605,7 +1605,7 @@
                 {
                   e: "view",
                   p: { class: "button" },
-                  c: [{ e: "text", c: ["Add Todo"] }]
+                  c: [{ e: "text", c: ["Add Todo 123"] }]
                 }
               ]
             }

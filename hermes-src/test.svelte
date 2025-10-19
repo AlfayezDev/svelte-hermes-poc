@@ -25,7 +25,7 @@
 						todos.push({ todo, done: false });
 					}
 				}}
-				class="button"><text>Add Todo</text></view
+				class="button"><text>Add Todo 123 </text></view
 			>
 		</view>
 	</view>

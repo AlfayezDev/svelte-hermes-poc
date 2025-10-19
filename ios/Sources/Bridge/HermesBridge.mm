@@ -26,6 +26,23 @@ public:
     return self;
 }
 
+- (void)executeFromData:(NSData *)data {
+    if (!data) {
+        NSLog(@"❌ no data");
+        return;
+    }
+    
+    NSLog(@"✅ executing %lu bytes", (unsigned long)data.length);
+    
+    try {
+        auto buffer = std::make_shared<DataBuffer>(data);
+        _rt->evaluateJavaScript(buffer, "bundle.hbc");
+        NSLog(@"✅ executed");
+    } catch (const std::exception &e) {
+        NSLog(@"❌ %s", e.what());
+    }
+}
+
 - (void)setupGlobals {
     auto& rt = *_rt;
     HermesBridge* bridge = self;
@@ -84,25 +101,12 @@ public:
 - (void)execute {
     NSString *path = [[NSBundle mainBundle] pathForResource:@"bundle" ofType:@"hbc"];
     if (!path) {
-        NSLog(@"❌ bundle.hbc not found");
+        NSLog(@"❌ bundle.hbc not found in bundle");
         return;
     }
     
     NSData *data = [NSData dataWithContentsOfFile:path];
-    if (!data) {
-        NSLog(@"❌ failed to read bundle.hbc");
-        return;
-    }
-    
-    NSLog(@"✅ executing bundle.hbc (%lu bytes)", (unsigned long)data.length);
-    
-    try {
-        auto buffer = std::make_shared<DataBuffer>(data);
-        _rt->evaluateJavaScript(buffer, "bundle.hbc");
-        NSLog(@"✅ bundle executed");
-    } catch (const std::exception &e) {
-        NSLog(@"❌ execution error: %s", e.what());
-    }
+    [self executeFromData:data];
 }
 
 - (NSDictionary *)jsiObjectToDict:(const Object&)obj {
