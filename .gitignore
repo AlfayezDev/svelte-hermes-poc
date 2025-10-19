@@ -4,6 +4,7 @@ node_modules
 .output
 .hbc
 .hermes/
+.xcodeproj/
 .vercel
 .netlify
 .wrangler
