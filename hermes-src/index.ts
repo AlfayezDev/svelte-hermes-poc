@@ -16,9 +16,9 @@ declare global {
 		value: ((...args: T) => void) | unknown,
 		params: T,
 	) => void;
+	var _page: any;
 }
 
-// Mocks
 declare global {
 	function __AddEvent(
 		element: any,
@@ -60,6 +60,7 @@ globalThis.renderPage = function () {
 	const fragment = renderer.createFragment();
 	renderer.render(Test, { target: fragment });
 	renderer.insert(page, fragment, null);
+	globalThis._page = page; // Move to end - after tree complete
 };
 
 globalThis.updatePage = function () {};

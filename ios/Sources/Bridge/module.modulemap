@@ -1,0 +1,5 @@
+module HermesCxx {
+    header "HermesWrapper.h"
+    requires cplusplus
+    export *
+}

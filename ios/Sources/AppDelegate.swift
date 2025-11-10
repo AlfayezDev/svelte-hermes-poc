@@ -1,8 +1,8 @@
 import UIKit
+
 enum Config {
     static let bundleURL = "http://localhost:5173/bundle.hbc"
 }
-
 
 class ReloadableViewController: UIViewController {
     var reloadHandler: (() -> Void)?
@@ -14,7 +14,7 @@ class ReloadableViewController: UIViewController {
         }
         
         if key.charactersIgnoringModifiers == "r" {
-            NSLog("🔄 R pressed")
+            NSLog("🔄 R pressed - reloading")
             reloadHandler?()
             return
         }
@@ -26,10 +26,12 @@ class ReloadableViewController: UIViewController {
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
-    private var bridge: HermesBridge?
+    private var runtime: HermesRuntime?
+    private var elementFactory: ElementFactory?
     private var toastLabel: UILabel?
     
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    func application(_ application: UIApplication,
+                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         window = UIWindow(frame: UIScreen.main.bounds)
         
         let rootVC = ReloadableViewController()
@@ -40,19 +42,38 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         window?.rootViewController = rootVC
         window?.makeKeyAndVisible()
         
-        bridge = HermesBridge()
+        elementFactory = ElementFactory()
+        runtime = HermesRuntime()
+        
         showLoadingScreen()
         loadAndExecuteBundle()
         
         return true
     }
     
+    // MARK: - Reload
+    
     private func reload() {
         showToast("Reloading...")
-        bridge = HermesBridge()
+        
+        // Clear old views
+        if let rootVC = window?.rootViewController as? ReloadableViewController {
+            rootVC.view.subviews.forEach { view in
+                if view.tag != 999 { // Don't remove loading screen yet
+                    view.removeFromSuperview()
+                }
+            }
+        }
+        
+        // Recreate runtime
+        runtime = HermesRuntime()
+        elementFactory = ElementFactory()
+        
         showLoadingScreen()
         loadAndExecuteBundle()
     }
+    
+    // MARK: - Loading
     
     private func showToast(_ message: String) {
         toastLabel?.removeFromSuperview()
@@ -81,6 +102,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private func showLoadingScreen() {
         guard let rootVC = window?.rootViewController as? ReloadableViewController else { return }
         
+        // Remove old loading screen
+        rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
+        
         let loading = UIView(frame: window!.bounds)
         loading.backgroundColor = .white
         loading.tag = 999
@@ -92,137 +116,120 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         label.center = loading.center
         loading.addSubview(label)
         
-        rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
         rootVC.view.addSubview(loading)
     }
     
+    private func hideLoadingScreen() {
+        guard let rootVC = window?.rootViewController as? ReloadableViewController else { return }
+        rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
+    }
+    
+    // MARK: - Bundle Loading
+    
     private func loadAndExecuteBundle() {
         guard let url = URL(string: Config.bundleURL) else {
-            NSLog("❌ invalid URL")
+            NSLog("❌ Invalid URL")
             return
         }
         
-        NSLog("📥 downloading from %@", Config.bundleURL)
+        NSLog("📥 Downloading from %@", Config.bundleURL)
         
         URLSession.shared.dataTask(with: url) { [weak self] data, response, error in
             guard let self = self else { return }
             
             if let error = error {
-                NSLog("❌ download failed: %@", error.localizedDescription)
+                NSLog("❌ Download failed: %@", error.localizedDescription)
+                DispatchQueue.main.async {
+                    self.showError("Failed to load bundle")
+                }
                 return
             }
             
             guard let data = data else {
-                NSLog("❌ no data received")
+                NSLog("❌ No data received")
+                DispatchQueue.main.async {
+                    self.showError("No data received")
+                }
                 return
             }
             
-            NSLog("✅ downloaded %d bytes", data.count)
+            NSLog("✅ Downloaded %d bytes", data.count)
             
             DispatchQueue.main.async {
-                self.bridge?.execute(from: data)
-                
-                if let pageTree = self.bridge?.getPageTree() as? [String: Any],
-                   let rootVC = self.window?.rootViewController as? ReloadableViewController {
-                    rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
-                    self.renderTree(pageTree, into: rootVC.view)
-                }
+                self.executeBundle(data)
             }
         }.resume()
     }
     
-    func renderTree(_ node: [String: Any], into parent: UIView) {
-        guard let children = node["children"] as? [[String: Any]] else { return }
+    private func executeBundle(_ data: Data) {
+        guard let runtime = runtime else { return }
         
-        for child in children {
-            let view = createView(from: child)
-            parent.addSubview(view)
-            
-            // Attach event handler if present
-            if let eventId = child["__eventId"] as? String {
-                let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
-                view.isUserInteractionEnabled = true
-                view.addGestureRecognizer(tap)
-                view.accessibilityIdentifier = eventId
-                NSLog("🎯 Event handler: %@ on %@", eventId, child["kind"] as? String ?? "unknown")
-            }
-            
-            renderTree(child, into: view)
+        // Execute the JavaScript
+        runtime.execute(from: data)
+        
+        // Wait a bit for JS to finish, then render
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+              self?.renderUI()
         }
     }
     
-    func createView(from node: [String: Any]) -> UIView {
-        let kind = node["kind"] as? String ?? "view"
-        let attrs = node["attributes"] as? [String: Any] ?? [:]
-        
-        let view: UIView
-        switch kind {
-        case "text":
-            let label = UILabel()
-            if let data = node["data"] as? String {
-                label.text = data
-            }
-            label.sizeToFit()
-            view = label
-            
-        case "input":
-            view = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 40))
-            
-        case "image":
-            let imageView = UIImageView()
-            if let src = attrs["src"] as? String, let url = URL(string: src) {
-                URLSession.shared.dataTask(with: url) { data, _, _ in
-                    guard let data = data, let image = UIImage(data: data) else { return }
-                    DispatchQueue.main.async {
-                        imageView.image = image
-                        imageView.frame.size = CGSize(width: 100, height: 100)
-                    }
-                }.resume()
-            }
-            view = imageView
-            
-        default:
-            view = UIView()
-        }
-        
-        applyStyles(attrs, to: view)
-        return view
-    }
-
-    @objc func handleTap(_ sender: UITapGestureRecognizer) {
-        guard let eventId = sender.view?.accessibilityIdentifier else {
-            NSLog("❌ No eventId on tapped view")
+    // MARK: - UI Rendering
+    
+    private func renderUI() {
+        guard let runtime = runtime,
+              let factory = elementFactory,
+              let pageTree = runtime.getPageTree(),
+              let rootVC = window?.rootViewController as? ReloadableViewController else {
+            NSLog("❌ Failed to get page tree")
+            showError("Failed to render UI")
             return
         }
-        NSLog("🔥 Tap detected: %@", eventId)
-        bridge?.triggerEvent(eventId, withData: [:])
-    }
-    
-    func applyStyles(_ attrs: [String: Any], to view: UIView) {
-        let className = attrs["class"] as? String
         
-        switch className {
-        case "main":
-            view.backgroundColor = .white
-            view.frame = UIScreen.main.bounds
-        case "title":
-            if let label = view as? UILabel {
-                label.font = .boldSystemFont(ofSize: 24)
-            }
-            view.frame = CGRect(x: 20, y: 100, width: 300, height: 40)
-        case "add":
-            view.frame = CGRect(x: 20, y: 150, width: 350, height: 200)
-        case "input":
-            view.frame = CGRect(x: 0, y: 40, width: 350, height: 40)
-        case "button":
-            view.backgroundColor = .systemBlue
-            view.layer.cornerRadius = 8
-            view.frame = CGRect(x: 250, y: 0, width: 100, height: 40)
-            view.isUserInteractionEnabled = true
-        default:
-            if view.frame.isEmpty {
-                view.frame = CGRect(x: 0, y: 0, width: 100, height: 40)
+        NSLog("✅ Got page tree: %@", pageTree)
+        
+        // Remove loading screen
+        hideLoadingScreen()
+        
+        // Clear old content (except loading screen which is already removed)
+        rootVC.view.subviews.forEach { view in
+            if view.tag != 999 {
+                view.removeFromSuperview()
             }
         }
+        
+        // Render the tree
+        _ = runtime.renderTree(pageTree, into: rootVC.view, factory: factory)
+        
+        NSLog("✅ UI rendered")
+    }
+    
+    private func showError(_ message: String) {
+        hideLoadingScreen()
+        
+        guard let rootVC = window?.rootViewController as? ReloadableViewController else { return }
+        
+        let errorView = UIView(frame: window!.bounds)
+        errorView.backgroundColor = .white
+        
+        let label = UILabel()
+        label.text = "❌ \(message)"
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.frame = CGRect(x: 20, y: 0, width: errorView.bounds.width - 40, height: 100)
+        label.center = errorView.center
+        errorView.addSubview(label)
+        
+        let retryButton = UIButton(type: .system)
+        retryButton.setTitle("Retry", for: .normal)
+        retryButton.frame = CGRect(x: 0, y: 0, width: 100, height: 44)
+        retryButton.center = CGPoint(x: errorView.center.x, y: errorView.center.y + 60)
+        retryButton.addTarget(self, action: #selector(retryTapped), for: .touchUpInside)
+        errorView.addSubview(retryButton)
+        
+        rootVC.view.addSubview(errorView)
+    }
+    
+    @objc private func retryTapped() {
+        reload()
     }
 }

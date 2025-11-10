@@ -32,7 +32,7 @@ The content is organized as follows:
 <notes>
 - Some files may have been excluded based on .gitignore rules and Repomix's configuration
 - Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
-- Files matching these patterns are excluded: ios/Frameworks/**, hermes-dist/**, **.svg
+- Files matching these patterns are excluded: ios/Frameworks/**, hermes-dist/**, **.svg, **.pbxproj
 - Files matching patterns in .gitignore are excluded
 - Files matching default ignore patterns are excluded
 - Files are sorted by Git change count (files with more changes are at the bottom)
@@ -42,12 +42,34 @@ The content is organized as follows:
 
 <directory_structure>
 bin/
+  count
+  dependency-extractor
+  emdependency-extractor
+  emhermesc
+  FileCheck
+  hbc-attribute
+  hbc-deltaprep
+  hbc-diff
+  hbcdump
+  hcdp
+  hdb
+  hermes
+  hermes-jsi
   hermes-lit
+  hermesc
+  hvm
+  interp-dispatch-bench
+  not
+  rustgen
+  synth
 hermes-src/
   index.ts
   renderer.ts
   test.svelte
 ios/
+  Resources/
+    .gitkeep
+    bundle.hbc
   Sources/
     Bridge/
       HermesBridge.h
@@ -55,14 +77,17 @@ ios/
       SvelteHermes-Bridging-Header.h
     AppDelegate.swift
     ElementFactory.swift
+    HermesRuntime.swift
     Info.plist
   SvelteNativeApp.xcodeproj/
     project.xcworkspace/
+      xcuserdata/
+        malfayez.xcuserdatad/
+          UserInterfaceState.xcuserstate
       contents.xcworkspacedata
     xcshareddata/
       xcschemes/
         SvelteHermes.xcscheme
-    project.pbxproj
   project.yml
 src/
   lib/
@@ -73,6 +98,7 @@ src/
   app.d.ts
   app.html
 static/
+  bundle.hbc
   robots.txt
 .gitignore
 .npmrc
@@ -89,6 +115,233 @@ vite.hermes.config.ts
 
 <files>
 This section contains the contents of the repository's files.
+
+<file path="ios/Sources/HermesRuntime.swift">
+import Foundation
+import UIKit
+
+class HermesRuntime {
+    private let bridge: HermesBridge
+    private var eventHandlers: [String: () -> Void] = [:]
+    private var pageElement: Any?
+    
+    init() {
+        bridge = HermesBridge()
+        setupJSCallbacks()
+    }
+    
+    // MARK: - Setup
+    
+    private func setupJSCallbacks() {
+        // __CreatePage callback
+        bridge.registerCallback("__CreatePage") { [weak self] args in
+            guard let self = self,
+                  let id = args.first as? String else {
+                return NSNull()
+            }
+            
+            let index = (args.count > 1) ? (args[1] as? NSNumber)?.intValue ?? 0 : 0
+            
+            let page: [String: Any] = [
+                "id": id,
+                "index": index,
+                "kind": "page",
+                "children": [],
+                "attributes": [:]
+            ]
+            
+            self.pageElement = page
+            NSLog("[__CreatePage] id=%@, index=%d", id, index)
+            return page
+        }
+        
+        // __GetElementUniqueID callback
+        bridge.registerCallback("__GetElementUniqueID") { args in
+            guard let element = args.first as? [String: Any],
+                  let id = element["id"] as? String else {
+                return "page-0"
+            }
+            NSLog("[__GetElementUniqueID] -> %@", id)
+            return id
+        }
+        
+        // __AddEvent callback
+        bridge.registerCallback("__AddEvent") { [weak self] args in
+            guard let self = self,
+                  args.count >= 4,
+                  let element = args[0] as? NSMutableDictionary else {
+                return NSNull()
+            }
+            
+            let event = args[1] as? String ?? "unknown"
+            let name = args[2] as? String ?? "unknown"
+            let eventId = UUID().uuidString
+            
+            element["__eventId"] = eventId
+            
+            NSLog("[__AddEvent] event=%@, name=%@, id=%@", event, name, eventId)
+            
+            self.eventHandlers[eventId] = { [weak self] in
+                NSLog("[Event Triggered] %@", eventId)
+                _ = self?.bridge.callJSFunction("triggerEvent", withArgs: [eventId])
+            }
+            
+            return NSNull()
+        }
+    }
+    
+    // MARK: - Public API
+    
+    func execute(from data: Data) {
+        bridge.execute(from: data)
+        
+    }
+    
+    func getPageTree() -> [String: Any]? {
+        guard let tree = bridge.getPageTree() else { return nil }
+        return tree as? [String: Any]
+    }
+    
+    func triggerEvent(_ elementId: String, data: [String: Any] = [:]) {
+        NSLog("🔥 Triggering event: %@", elementId)
+        
+        if let handler = eventHandlers[elementId] {
+            handler()
+        }
+        
+        _ = bridge.callJSFunction("runWorklet", withArgs: [elementId, data])
+    }
+    
+    func setGlobalValue(_ name: String, value: Any) {
+        bridge.setGlobalProperty(name, value: value)
+    }
+}
+
+// MARK: - UI Rendering Helper
+
+extension HermesRuntime {
+    func renderTree(_ node: [String: Any], into parent: UIView, factory: ElementFactory) -> UIView? {
+        guard let kind = node["kind"] as? String else { return nil }
+        
+        let view: UIView
+        
+        switch kind {
+        case "page":
+            view = parent
+        case "text":
+            let label = UILabel()
+            if let data = node["data"] as? String {
+                label.text = data
+            }
+            label.sizeToFit()
+            view = label
+        case "input":
+            view = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 40))
+        case "image":
+            view = UIImageView()
+        case "view":
+            view = UIView()
+        case "comment":
+            return nil
+        default:
+            view = UIView()
+        }
+        
+        if let attrs = node["attributes"] as? [String: Any] {
+            applyAttributes(attrs, to: view)
+        }
+        
+        if let eventId = node["__eventId"] as? String {
+            let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+            view.isUserInteractionEnabled = true
+            view.addGestureRecognizer(tap)
+            view.accessibilityIdentifier = eventId
+        }
+        
+        if kind != "page" {
+            parent.addSubview(view)
+        }
+        
+        if let children = node["children"] as? [[String: Any]] {
+            for child in children {
+                _ = renderTree(child, into: view, factory: factory)
+            }
+        }
+        
+        return view
+    }
+    
+    private func applyAttributes(_ attrs: [String: Any], to view: UIView) {
+        if let className = attrs["class"] as? String {
+            applyClass(className, to: view)
+        }
+        
+        if let src = attrs["src"] as? String, let imageView = view as? UIImageView {
+            loadImage(url: src, into: imageView)
+        }
+        
+        if let text = attrs["text"] as? String, let label = view as? UILabel {
+            label.text = text
+        }
+    }
+    
+    private func applyClass(_ className: String, to view: UIView) {
+        switch className {
+        case "main":
+            view.backgroundColor = .white
+            view.frame = UIScreen.main.bounds
+        case "title":
+            if let label = view as? UILabel {
+                label.font = .boldSystemFont(ofSize: 24)
+            }
+            view.frame = CGRect(x: 20, y: 100, width: 300, height: 40)
+        case "add":
+            view.frame = CGRect(x: 20, y: 150, width: 350, height: 200)
+        case "input":
+            view.frame = CGRect(x: 0, y: 40, width: 350, height: 40)
+            if let textField = view as? UITextField {
+                textField.borderStyle = .roundedRect
+            }
+        case "button":
+            view.backgroundColor = .systemBlue
+            view.layer.cornerRadius = 8
+            view.frame = CGRect(x: 250, y: 0, width: 100, height: 40)
+            view.isUserInteractionEnabled = true
+            
+            if view.subviews.isEmpty {
+                let label = UILabel(frame: view.bounds)
+                label.textAlignment = .center
+                label.textColor = .white
+                view.addSubview(label)
+            }
+        default:
+            if view.frame.isEmpty {
+                view.frame = CGRect(x: 0, y: 0, width: 100, height: 40)
+            }
+        }
+    }
+    
+    private func loadImage(url: String, into imageView: UIImageView) {
+        guard let imageUrl = URL(string: url) else { return }
+        
+        URLSession.shared.dataTask(with: imageUrl) { data, _, _ in
+            guard let data = data, let image = UIImage(data: data) else { return }
+            DispatchQueue.main.async {
+                imageView.image = image
+                imageView.contentMode = .scaleAspectFit
+                if imageView.frame.size == .zero {
+                    imageView.frame.size = CGSize(width: 100, height: 100)
+                }
+            }
+        }.resume()
+    }
+    
+    @objc private func handleTap(_ sender: UITapGestureRecognizer) {
+        guard let eventId = sender.view?.accessibilityIdentifier else { return }
+        triggerEvent(eventId)
+    }
+}
+</file>
 
 <file path="bin/hermes-lit">
 #!/usr/bin/env python
@@ -115,6 +368,56 @@ if __name__=='__main__':
 <file path="ios/Sources/ElementFactory.swift">
 import UIKit
 
+// This class is now optional since HermesRuntime handles most of the rendering
+// Keeping it for potential future use or if you want to separate concerns
+
+class ElementFactory {
+    
+    func createView(for kind: String) -> UIView {
+        switch kind {
+        case "view":
+            return UIView()
+        case "text":
+            return UILabel()
+        case "image":
+            return UIImageView()
+        case "input":
+            let textField = UITextField()
+            textField.borderStyle = .roundedRect
+            return textField
+        case "scroll-view":
+            return UIScrollView()
+        case "button":
+            let button = UIView()
+            button.backgroundColor = .systemRed
+            button.layer.cornerRadius = 8
+            return button
+        default:
+            return UIView()
+        }
+    }
+    
+    func applyBasicStyling(to view: UIView, kind: String) {
+        switch kind {
+        case "text":
+            if let label = view as? UILabel {
+                label.numberOfLines = 0
+            }
+        case "image":
+            if let imageView = view as? UIImageView {
+                imageView.contentMode = .scaleAspectFit
+            }
+        case "input":
+            if let textField = view as? UITextField {
+                textField.borderStyle = .roundedRect
+            }
+        default:
+            break
+        }
+    }
+}
+
+// Legacy ElementNode class - keeping for reference but not used in new architecture
 class ElementNode {
     let id: String
     let kind: String
@@ -131,6 +434,7 @@ class ElementNode {
     
     func setAttribute(key: String, value: Any) {
         attributes[key] = value
+        
         switch key {
         case "class":
             applyClass(value as? String ?? "")
@@ -148,7 +452,6 @@ class ElementNode {
     }
     
     private func applyClass(_ className: String) {
-        // Basic styling
         switch className {
         case "main":
             view.backgroundColor = .white
@@ -166,6 +469,7 @@ class ElementNode {
     
     private func loadImage(url: String, into imageView: UIImageView) {
         guard let imageUrl = URL(string: url) else { return }
+        
         URLSession.shared.dataTask(with: imageUrl) { data, _, _ in
             guard let data = data, let image = UIImage(data: data) else { return }
             DispatchQueue.main.async {
@@ -189,38 +493,6 @@ class ElementNode {
         child.view.removeFromSuperview()
         children.removeAll { $0 === child }
         child.parent = nil
-    }
-}
-
-class ElementFactory {
-    func createPage(id: String, index: Int) -> ElementNode {
-        let view = UIView(frame: UIScreen.main.bounds)
-        return ElementNode(id: id, kind: "page", view: view)
-    }
-    
-    func createElement(type: String) -> ElementNode {
-        let view: UIView
-        switch type {
-        case "view": view = UIView()
-        case "text": view = UILabel()
-        case "image": view = UIImageView()
-        case "input": view = UITextField()
-        case "scroll-view": view = UIScrollView()
-        default: view = UIView()
-        }
-        return ElementNode(id: UUID().uuidString, kind: type, view: view)
-    }
-    
-    func createTextNode(text: String) -> ElementNode {
-        let label = UILabel()
-        label.text = text
-        return ElementNode(id: UUID().uuidString, kind: "text", view: label)
-    }
-    
-    func createComment() -> ElementNode {
-        let view = UIView()
-        view.isHidden = true
-        return ElementNode(id: UUID().uuidString, kind: "comment", view: view)
     }
 }
 </file>
@@ -373,8 +645,20 @@ class ElementFactory {
 </file>
 
 <file path="src/routes/+page.svelte">
+<script>
+	let number = $state(0);
+	let doubled = $derived(number * 2);
+</script>
+
 <h1>Welcome to SvelteKit</h1>
-<p>Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation</p>
+<p>
+	Visit <a href="https://svelte.dev/docs/kit">svelte.dev/docs/kit</a> to read the documentation {doubled}
+</p>
+<button
+	onclick={() => {
+		number += 1;
+	}}>incr {number}</button
+>
 </file>
 
 <file path="src/app.d.ts">
@@ -594,9 +878,9 @@ declare global {
 		value: ((...args: T) => void) | unknown,
 		params: T,
 	) => void;
+	var _page: any;
 }
 
-// Mocks
 declare global {
 	function __AddEvent(
 		element: any,
@@ -638,6 +922,7 @@ globalThis.renderPage = function () {
 	const fragment = renderer.createFragment();
 	renderer.render(Test, { target: fragment });
 	renderer.insert(page, fragment, null);
+	globalThis._page = page; // Move to end - after tree complete
 };
 
 globalThis.updatePage = function () {};
@@ -1085,388 +1370,6 @@ export default createCustomRenderer({
 });
 </file>
 
-<file path="ios/SvelteNativeApp.xcodeproj/project.pbxproj">
-// !$*UTF8*$!
-{
-	archiveVersion = 1;
-	classes = {
-	};
-	objectVersion = 77;
-	objects = {
-
-/* Begin PBXBuildFile section */
-		1C3739E53B5CF1F75A7D04A2 /* ElementFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B82F999904E5FD70BF1F4F51 /* ElementFactory.swift */; };
-		516938553AD3B9B383B31534 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57A1A8076AB33A368EA5606 /* AppDelegate.swift */; };
-		64C52E209CE213F3C2481427 /* hermesvm.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A8599387132DEF5C4918804 /* hermesvm.xcframework */; };
-		67663CE4F2B4592F377B738A /* hermesvm.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9A8599387132DEF5C4918804 /* hermesvm.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		9D60F364245ABF27F57FD16C /* HermesBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = D58BDB9F2F93BDDB0C95FD2B /* HermesBridge.mm */; };
-/* End PBXBuildFile section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		FA51328D1B2786D5520F67BD /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				67663CE4F2B4592F377B738A /* hermesvm.xcframework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
-/* Begin PBXFileReference section */
-		0453FE12F92B9318E5E22752 /* HermesBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HermesBridge.h; sourceTree = "<group>"; };
-		7402C4D6C3DD07A9B38EF412 /* SvelteHermes.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SvelteHermes.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		90B3C298CAACABECC70137E5 /* SvelteHermes-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SvelteHermes-Bridging-Header.h"; sourceTree = "<group>"; };
-		9A8599387132DEF5C4918804 /* hermesvm.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = hermesvm.xcframework; path = Frameworks/hermes/Library/Frameworks/universal/hermesvm.xcframework; sourceTree = "<group>"; };
-		9D9074650485724B291756FA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		B82F999904E5FD70BF1F4F51 /* ElementFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElementFactory.swift; sourceTree = "<group>"; };
-		D58BDB9F2F93BDDB0C95FD2B /* HermesBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = HermesBridge.mm; sourceTree = "<group>"; };
-		F57A1A8076AB33A368EA5606 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-/* End PBXFileReference section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		CADB773A2F9D35E5C34FC467 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				64C52E209CE213F3C2481427 /* hermesvm.xcframework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
-
-/* Begin PBXGroup section */
-		198E84050C3F83EBB04EA403 = {
-			isa = PBXGroup;
-			children = (
-				4428D2D6C07F76F4ACF8D4E2 /* Sources */,
-				A979763D768F364D8B4E0E43 /* Frameworks */,
-				59115AB8E483FDC446B0734C /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		4428D2D6C07F76F4ACF8D4E2 /* Sources */ = {
-			isa = PBXGroup;
-			children = (
-				F57A1A8076AB33A368EA5606 /* AppDelegate.swift */,
-				B82F999904E5FD70BF1F4F51 /* ElementFactory.swift */,
-				9D9074650485724B291756FA /* Info.plist */,
-				EED38E598A1F2B1ED7EFF33C /* Bridge */,
-			);
-			path = Sources;
-			sourceTree = "<group>";
-		};
-		59115AB8E483FDC446B0734C /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				7402C4D6C3DD07A9B38EF412 /* SvelteHermes.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		A979763D768F364D8B4E0E43 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				9A8599387132DEF5C4918804 /* hermesvm.xcframework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		EED38E598A1F2B1ED7EFF33C /* Bridge */ = {
-			isa = PBXGroup;
-			children = (
-				0453FE12F92B9318E5E22752 /* HermesBridge.h */,
-				D58BDB9F2F93BDDB0C95FD2B /* HermesBridge.mm */,
-				90B3C298CAACABECC70137E5 /* SvelteHermes-Bridging-Header.h */,
-			);
-			path = Bridge;
-			sourceTree = "<group>";
-		};
-/* End PBXGroup section */
-
-/* Begin PBXNativeTarget section */
-		FCF28EBA992BA5725EC33EF5 /* SvelteHermes */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 93B157D64D3D335ACC1B58E8 /* Build configuration list for PBXNativeTarget "SvelteHermes" */;
-			buildPhases = (
-				90757ACB4F33ED0BDDE040BD /* Sources */,
-				C28A79643F952CCA7C126211 /* Copy Bundle */,
-				CADB773A2F9D35E5C34FC467 /* Frameworks */,
-				FA51328D1B2786D5520F67BD /* Embed Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = SvelteHermes;
-			packageProductDependencies = (
-			);
-			productName = SvelteHermes;
-			productReference = 7402C4D6C3DD07A9B38EF412 /* SvelteHermes.app */;
-			productType = "com.apple.product-type.application";
-		};
-/* End PBXNativeTarget section */
-
-/* Begin PBXProject section */
-		31EA14E57BDAF3A4F211713D /* Project object */ = {
-			isa = PBXProject;
-			attributes = {
-				BuildIndependentTargetsInParallel = YES;
-				LastUpgradeCheck = 1430;
-			};
-			buildConfigurationList = 53E8EF2B5B5C1D6A2AC481B8 /* Build configuration list for PBXProject "SvelteNativeApp" */;
-			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = en;
-			hasScannedForEncodings = 0;
-			knownRegions = (
-				Base,
-				en,
-			);
-			mainGroup = 198E84050C3F83EBB04EA403;
-			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 77;
-			projectDirPath = "";
-			projectRoot = "";
-			targets = (
-				FCF28EBA992BA5725EC33EF5 /* SvelteHermes */,
-			);
-		};
-/* End PBXProject section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		C28A79643F952CCA7C126211 /* Copy Bundle */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Copy Bundle";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/bash;
-			shellScript = "cp \"${PROJECT_DIR}/../ios/Resources/bundle.hbc\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/\"\n";
-		};
-/* End PBXShellScriptBuildPhase section */
-
-/* Begin PBXSourcesBuildPhase section */
-		90757ACB4F33ED0BDDE040BD /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				516938553AD3B9B383B31534 /* AppDelegate.swift in Sources */,
-				1C3739E53B5CF1F75A7D04A2 /* ElementFactory.swift in Sources */,
-				9D60F364245ABF27F57FD16C /* HermesBridge.mm in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXSourcesBuildPhase section */
-
-/* Begin XCBuildConfiguration section */
-		61ABD28B95D6D218DB338A32 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"$(inherited)",
-					"DEBUG=1",
-				);
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				MTL_FAST_MATH = YES;
-				ONLY_ACTIVE_ARCH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Debug;
-		};
-		8DB2FC86D1C9E56C20729FC5 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"\"Frameworks/hermes/Library/Frameworks/universal\"",
-				);
-				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/Frameworks/hermes/include";
-				INFOPLIST_FILE = Sources/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.sveltehermes.SvelteHermes;
-				SDKROOT = iphoneos;
-				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Bridge/SvelteHermes-Bridging-Header.h";
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		A833E114906F8248414EED20 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_IDENTITY = "iPhone Developer";
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"\"Frameworks/hermes/Library/Frameworks/universal\"",
-				);
-				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/Frameworks/hermes/include";
-				INFOPLIST_FILE = Sources/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.sveltehermes.SvelteHermes;
-				SDKROOT = iphoneos;
-				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Bridge/SvelteHermes-Bridging-Header.h";
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		F5672C0544365C213CEADE0B /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-/* End XCBuildConfiguration section */
-
-/* Begin XCConfigurationList section */
-		53E8EF2B5B5C1D6A2AC481B8 /* Build configuration list for PBXProject "SvelteNativeApp" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				61ABD28B95D6D218DB338A32 /* Debug */,
-				F5672C0544365C213CEADE0B /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-		93B157D64D3D335ACC1B58E8 /* Build configuration list for PBXNativeTarget "SvelteHermes" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A833E114906F8248414EED20 /* Debug */,
-				8DB2FC86D1C9E56C20729FC5 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
-/* End XCConfigurationList section */
-	};
-	rootObject = 31EA14E57BDAF3A4F211713D /* Project object */;
-}
-</file>
-
 <file path="ios/project.yml">
 name: SvelteNativeApp
 options:
@@ -1535,20 +1438,30 @@ export default defineConfig({
 <file path="ios/Sources/Bridge/HermesBridge.h">
 #import <Foundation/Foundation.h>
 
+NS_ASSUME_NONNULL_BEGIN
+
+typedef id _Nullable (^HermesCallback)(NSArray *args);
+
 @interface HermesBridge : NSObject
-- (void)execute;
-- (void)executeFromData:(NSData *)data;
-- (NSDictionary *)getPageTree;
-- (void)triggerEvent:(NSString *)elementId withData:(NSDictionary *)data;
+
+- (instancetype)init;
+- (void)executeFromData:(NSData *)data NS_SWIFT_NAME(execute(from:));
+- (void)registerCallback:(NSString *)name handler:(HermesCallback)handler;
+- (nullable id)callJSFunction:(NSString *)functionName withArgs:(NSArray *)args;
+- (nullable NSDictionary *)getPageTree;
+- (void)setGlobalProperty:(NSString *)name value:(id)value;
+
 @end
+
+NS_ASSUME_NONNULL_END
 </file>
 
 <file path="ios/Sources/AppDelegate.swift">
 import UIKit
+
 enum Config {
     static let bundleURL = "http://localhost:5173/bundle.hbc"
 }
-
 
 class ReloadableViewController: UIViewController {
     var reloadHandler: (() -> Void)?
@@ -1560,7 +1473,7 @@ class ReloadableViewController: UIViewController {
         }
         
         if key.charactersIgnoringModifiers == "r" {
-            NSLog("🔄 R pressed")
+            NSLog("🔄 R pressed - reloading")
             reloadHandler?()
             return
         }
@@ -1572,10 +1485,12 @@ class ReloadableViewController: UIViewController {
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
-    private var bridge: HermesBridge?
+    private var runtime: HermesRuntime?
+    private var elementFactory: ElementFactory?
     private var toastLabel: UILabel?
     
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    func application(_ application: UIApplication,
+                    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         window = UIWindow(frame: UIScreen.main.bounds)
         
         let rootVC = ReloadableViewController()
@@ -1586,19 +1501,38 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         window?.rootViewController = rootVC
         window?.makeKeyAndVisible()
         
-        bridge = HermesBridge()
+        elementFactory = ElementFactory()
+        runtime = HermesRuntime()
+        
         showLoadingScreen()
         loadAndExecuteBundle()
         
         return true
     }
     
+    // MARK: - Reload
+    
     private func reload() {
         showToast("Reloading...")
-        bridge = HermesBridge()
+        
+        // Clear old views
+        if let rootVC = window?.rootViewController as? ReloadableViewController {
+            rootVC.view.subviews.forEach { view in
+                if view.tag != 999 { // Don't remove loading screen yet
+                    view.removeFromSuperview()
+                }
+            }
+        }
+        
+        // Recreate runtime
+        runtime = HermesRuntime()
+        elementFactory = ElementFactory()
+        
         showLoadingScreen()
         loadAndExecuteBundle()
     }
+    
+    // MARK: - Loading
     
     private func showToast(_ message: String) {
         toastLabel?.removeFromSuperview()
@@ -1627,6 +1561,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     private func showLoadingScreen() {
         guard let rootVC = window?.rootViewController as? ReloadableViewController else { return }
         
+        // Remove old loading screen
+        rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
+        
         let loading = UIView(frame: window!.bounds)
         loading.backgroundColor = .white
         loading.tag = 999
@@ -1638,175 +1575,123 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         label.center = loading.center
         loading.addSubview(label)
         
-        rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
         rootVC.view.addSubview(loading)
     }
     
+    private func hideLoadingScreen() {
+        guard let rootVC = window?.rootViewController as? ReloadableViewController else { return }
+        rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
+    }
+    
+    // MARK: - Bundle Loading
+    
     private func loadAndExecuteBundle() {
         guard let url = URL(string: Config.bundleURL) else {
-            NSLog("❌ invalid URL")
+            NSLog("❌ Invalid URL")
             return
         }
         
-        NSLog("📥 downloading from %@", Config.bundleURL)
+        NSLog("📥 Downloading from %@", Config.bundleURL)
         
         URLSession.shared.dataTask(with: url) { [weak self] data, response, error in
             guard let self = self else { return }
             
             if let error = error {
-                NSLog("❌ download failed: %@", error.localizedDescription)
+                NSLog("❌ Download failed: %@", error.localizedDescription)
+                DispatchQueue.main.async {
+                    self.showError("Failed to load bundle")
+                }
                 return
             }
             
             guard let data = data else {
-                NSLog("❌ no data received")
+                NSLog("❌ No data received")
+                DispatchQueue.main.async {
+                    self.showError("No data received")
+                }
                 return
             }
             
-            NSLog("✅ downloaded %d bytes", data.count)
+            NSLog("✅ Downloaded %d bytes", data.count)
             
             DispatchQueue.main.async {
-                self.bridge?.execute(from: data)
-                
-                if let pageTree = self.bridge?.getPageTree() as? [String: Any],
-                   let rootVC = self.window?.rootViewController as? ReloadableViewController {
-                    rootVC.view.subviews.forEach { if $0.tag == 999 { $0.removeFromSuperview() } }
-                    self.renderTree(pageTree, into: rootVC.view)
-                }
+                self.executeBundle(data)
             }
         }.resume()
     }
     
-    func renderTree(_ node: [String: Any], into parent: UIView) {
-        guard let children = node["children"] as? [[String: Any]] else { return }
+    private func executeBundle(_ data: Data) {
+        guard let runtime = runtime else { return }
         
-        for child in children {
-            let view = createView(from: child)
-            parent.addSubview(view)
-            
-            // Attach event handler if present
-            if let eventId = child["__eventId"] as? String {
-                let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
-                view.isUserInteractionEnabled = true
-                view.addGestureRecognizer(tap)
-                view.accessibilityIdentifier = eventId
-                NSLog("🎯 Event handler: %@ on %@", eventId, child["kind"] as? String ?? "unknown")
-            }
-            
-            renderTree(child, into: view)
+        // Execute the JavaScript
+        runtime.execute(from: data)
+        
+        // Wait a bit for JS to finish, then render
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+              self?.renderUI()
         }
     }
     
-    func createView(from node: [String: Any]) -> UIView {
-        let kind = node["kind"] as? String ?? "view"
-        let attrs = node["attributes"] as? [String: Any] ?? [:]
-        
-        let view: UIView
-        switch kind {
-        case "text":
-            let label = UILabel()
-            if let data = node["data"] as? String {
-                label.text = data
-            }
-            label.sizeToFit()
-            view = label
-            
-        case "input":
-            view = UITextField(frame: CGRect(x: 0, y: 0, width: 200, height: 40))
-            
-        case "image":
-            let imageView = UIImageView()
-            if let src = attrs["src"] as? String, let url = URL(string: src) {
-                URLSession.shared.dataTask(with: url) { data, _, _ in
-                    guard let data = data, let image = UIImage(data: data) else { return }
-                    DispatchQueue.main.async {
-                        imageView.image = image
-                        imageView.frame.size = CGSize(width: 100, height: 100)
-                    }
-                }.resume()
-            }
-            view = imageView
-            
-        default:
-            view = UIView()
-        }
-        
-        applyStyles(attrs, to: view)
-        return view
-    }
-
-    @objc func handleTap(_ sender: UITapGestureRecognizer) {
-        guard let eventId = sender.view?.accessibilityIdentifier else {
-            NSLog("❌ No eventId on tapped view")
+    // MARK: - UI Rendering
+    
+    private func renderUI() {
+        guard let runtime = runtime,
+              let factory = elementFactory,
+              let pageTree = runtime.getPageTree(),
+              let rootVC = window?.rootViewController as? ReloadableViewController else {
+            NSLog("❌ Failed to get page tree")
+            showError("Failed to render UI")
             return
         }
-        NSLog("🔥 Tap detected: %@", eventId)
-        bridge?.triggerEvent(eventId, withData: [:])
-    }
-    
-    func applyStyles(_ attrs: [String: Any], to view: UIView) {
-        let className = attrs["class"] as? String
         
-        switch className {
-        case "main":
-            view.backgroundColor = .white
-            view.frame = UIScreen.main.bounds
-        case "title":
-            if let label = view as? UILabel {
-                label.font = .boldSystemFont(ofSize: 24)
-            }
-            view.frame = CGRect(x: 20, y: 100, width: 300, height: 40)
-        case "add":
-            view.frame = CGRect(x: 20, y: 150, width: 350, height: 200)
-        case "input":
-            view.frame = CGRect(x: 0, y: 40, width: 350, height: 40)
-        case "button":
-            view.backgroundColor = .systemBlue
-            view.layer.cornerRadius = 8
-            view.frame = CGRect(x: 250, y: 0, width: 100, height: 40)
-            view.isUserInteractionEnabled = true
-        default:
-            if view.frame.isEmpty {
-                view.frame = CGRect(x: 0, y: 0, width: 100, height: 40)
+        NSLog("✅ Got page tree: %@", pageTree)
+        
+        // Remove loading screen
+        hideLoadingScreen()
+        
+        // Clear old content (except loading screen which is already removed)
+        rootVC.view.subviews.forEach { view in
+            if view.tag != 999 {
+                view.removeFromSuperview()
             }
         }
+        
+        // Render the tree
+        _ = runtime.renderTree(pageTree, into: rootVC.view, factory: factory)
+        
+        NSLog("✅ UI rendered")
+    }
+    
+    private func showError(_ message: String) {
+        hideLoadingScreen()
+        
+        guard let rootVC = window?.rootViewController as? ReloadableViewController else { return }
+        
+        let errorView = UIView(frame: window!.bounds)
+        errorView.backgroundColor = .white
+        
+        let label = UILabel()
+        label.text = "❌ \(message)"
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        label.frame = CGRect(x: 20, y: 0, width: errorView.bounds.width - 40, height: 100)
+        label.center = errorView.center
+        errorView.addSubview(label)
+        
+        let retryButton = UIButton(type: .system)
+        retryButton.setTitle("Retry", for: .normal)
+        retryButton.frame = CGRect(x: 0, y: 0, width: 100, height: 44)
+        retryButton.center = CGPoint(x: errorView.center.x, y: errorView.center.y + 60)
+        retryButton.addTarget(self, action: #selector(retryTapped), for: .touchUpInside)
+        errorView.addSubview(retryButton)
+        
+        rootVC.view.addSubview(errorView)
+    }
+    
+    @objc private func retryTapped() {
+        reload()
     }
 }
-</file>
-
-<file path="hermes-src/test.svelte">
-<svelte:options customRenderer="./renderer.ts" />
-
-<script>
-	let todo = $state('');
-	let todos = $state([]);
-</script>
-
-<view class="main">
-	{#key todos.length}
-		<image src="https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
-		></image>
-	{/key}
-	<view class="add">
-		<text class="title">Svelte </text>
-		<view class="input">
-			<input
-				onbindinput={(e) => {
-					todo = e.detail.value;
-				}}
-			/>
-			<view
-				onbindtap={() => {
-					console.log('pressed');
-					if (todo) {
-						todos.push({ todo, done: false });
-					}
-				}}
-				class="button"><text>Add Todo </text></view
-			>
-		</view>
-	</view>
-</view>
 </file>
 
 <file path="ios/Sources/Bridge/HermesBridge.mm">
@@ -1826,157 +1711,284 @@ public:
 
 @implementation HermesBridge {
     std::shared_ptr<Runtime> _rt;
-    std::unique_ptr<Object> _page;
-    std::map<std::string, std::shared_ptr<Function>> _handlers;
+    std::map<std::string, HermesCallback> _callbacks;
 }
 
 - (instancetype)init {
     if (self = [super init]) {
         _rt = makeHermesRuntime();
-        [self setupGlobals];
+        [self setupBasicGlobals];
     }
     return self;
 }
 
-- (void)executeFromData:(NSData *)data {
-    if (!data) {
-        NSLog(@"❌ no data");
-        return;
-    }
-    
-    NSLog(@"✅ executing %lu bytes", (unsigned long)data.length);
-    
-    try {
-        auto buffer = std::make_shared<DataBuffer>(data);
-        _rt->evaluateJavaScript(buffer, "bundle.hbc");
-        NSLog(@"✅ executed");
-    } catch (const std::exception &e) {
-        NSLog(@"❌ %s", e.what());
-    }
-}
-
-- (void)setupGlobals {
+- (void)setupBasicGlobals {
     auto& rt = *_rt;
-    HermesBridge* bridge = self;
     
-    rt.global().setProperty(rt, "__CreatePage",
-        Function::createFromHostFunction(rt, PropNameID::forAscii(rt, "__CreatePage"), 2,
-            [bridge](Runtime& rt, const Value&, const Value* args, size_t) -> Value {
-                bridge->_page = std::make_unique<Object>(rt);
-                bridge->_page->setProperty(rt, "id", args[0]);
-                bridge->_page->setProperty(rt, "index", args[1]);
-                bridge->_page->setProperty(rt, "kind", String::createFromAscii(rt, "page"));
-                bridge->_page->setProperty(rt, "children", Array(rt, 0));
-                return Value(rt, *bridge->_page);
-            }));
-    
-    rt.global().setProperty(rt, "__GetElementUniqueID",
-        Function::createFromHostFunction(rt, PropNameID::forAscii(rt, "__GetElementUniqueID"), 1,
-            [](Runtime& rt, const Value&, const Value* args, size_t) -> Value {
-                return args[0].asObject(rt).getProperty(rt, "id");
-            }));
-    
-    rt.global().setProperty(rt, "__AddEvent",
-        Function::createFromHostFunction(rt, PropNameID::forAscii(rt, "__AddEvent"), 4,
-            [bridge](Runtime& rt, const Value&, const Value* args, size_t count) -> Value {
-                if (count < 4) return Value::undefined();
-                
-                Object element = args[0].asObject(rt);
-                const Value& handlerArg = args[3];
-                
-                if (handlerArg.isObject()) {
-                    Object obj = handlerArg.getObject(rt);
-                    if (obj.isFunction(rt)) {
-                        std::string id = [[NSUUID UUID].UUIDString UTF8String];
-                        bridge->_handlers[id] = std::make_shared<Function>(obj.getFunction(rt));
-                        element.setProperty(rt, "__eventId", String::createFromAscii(rt, id.c_str()));
-                        NSLog(@"[Event] %s", id.c_str());
-                    }
-                }
-                
-                return Value::undefined();
-            }));
-    
+    // Setup console.log
     auto console = Object(rt);
     console.setProperty(rt, "log",
         Function::createFromHostFunction(rt, PropNameID::forAscii(rt, "log"), 0,
             [](Runtime& rt, const Value&, const Value* args, size_t count) {
                 for (size_t i = 0; i < count; i++) {
-                    printf("%s ", args[i].toString(rt).utf8(rt).c_str());
+                    if (args[i].isString()) {
+                        printf("%s ", args[i].asString(rt).utf8(rt).c_str());
+                    } else if (args[i].isNumber()) {
+                        printf("%f ", args[i].asNumber());
+                    } else if (args[i].isBool()) {
+                        printf("%s ", args[i].getBool() ? "true" : "false");
+                    } else {
+                        printf("[object] ");
+                    }
                 }
                 printf("\n");
                 return Value::undefined();
             }));
+    
+    console.setProperty(rt, "warn", console.getProperty(rt, "log"));
+    console.setProperty(rt, "error", console.getProperty(rt, "log"));
     rt.global().setProperty(rt, "console", console);
 }
 
-- (void)execute {
-    NSString *path = [[NSBundle mainBundle] pathForResource:@"bundle" ofType:@"hbc"];
-    if (!path) {
-        NSLog(@"❌ bundle.hbc not found in bundle");
+- (void)executeFromData:(NSData *)data {
+    if (!data) {
+        NSLog(@"❌ No data provided");
         return;
     }
     
-    NSData *data = [NSData dataWithContentsOfFile:path];
-    [self executeFromData:data];
+    try {
+        auto buffer = std::make_shared<DataBuffer>(data);
+        _rt->evaluateJavaScript(buffer, "bundle.hbc");
+        NSLog(@"✅ Executed %lu bytes", (unsigned long)data.length);
+    } catch (const std::exception &e) {
+        NSLog(@"❌ JS Error: %s", e.what());
+    }
 }
 
-- (NSDictionary *)jsiObjectToDict:(const Object&)obj {
-    auto& rt = *_rt;
-    NSMutableDictionary *dict = [NSMutableDictionary dictionary];
-    auto propNames = obj.getPropertyNames(rt);
-    size_t count = propNames.size(rt);
+- (void)registerCallback:(NSString *)name handler:(HermesCallback)handler {
+    if (!name || !handler) return;
     
-    for (size_t i = 0; i < count; i++) {
-        auto key = propNames.getValueAtIndex(rt, i).asString(rt).utf8(rt);
-        Value val = obj.getProperty(rt, key.c_str());
-        NSString *nsKey = @(key.c_str());
-        
-        if (val.isString()) {
-            dict[nsKey] = @(val.asString(rt).utf8(rt).c_str());
-        } else if (val.isNumber()) {
-            dict[nsKey] = @(val.asNumber());
-        } else if (val.isObject()) {
-            Object childObj = val.asObject(rt);
-            if (childObj.isArray(rt)) {
-                Array arr = childObj.asArray(rt);
-                NSMutableArray *nsArr = [NSMutableArray array];
-                size_t len = arr.size(rt);
-                for (size_t j = 0; j < len; j++) {
-                    Value item = arr.getValueAtIndex(rt, j);
-                    if (item.isObject()) {
-                        [nsArr addObject:[self jsiObjectToDict:item.asObject(rt)]];
+    auto& rt = *_rt;
+    std::string funcName = [name UTF8String];
+    _callbacks[funcName] = [handler copy];
+    
+    HermesBridge* bridge = self;
+    
+    rt.global().setProperty(rt, funcName.c_str(),
+        Function::createFromHostFunction(rt,
+            PropNameID::forAscii(rt, funcName.c_str()), 0,
+            [bridge, funcName](Runtime& rt, const Value&, const Value* args, size_t count) -> Value {
+                @autoreleasepool {
+                    NSMutableArray *nsArgs = [NSMutableArray array];
+                    
+                    // Convert JSI values to Objective-C
+                    for (size_t i = 0; i < count; i++) {
+                        id converted = [bridge jsiValueToObject:args[i] runtime:rt];
+                        if (converted) {
+                            [nsArgs addObject:converted];
+                        }
                     }
+                    
+                    // Call Swift callback
+                    HermesCallback callback = bridge->_callbacks[funcName];
+                    if (callback) {
+                        id result = callback(nsArgs);
+                        
+                        // Convert result back to JSI
+                        if (result) {
+                            return [bridge objectToJSIValue:result runtime:rt];
+                        }
+                    }
+                    
+                    return Value::undefined();
                 }
-                dict[nsKey] = nsArr;
-            } else {
-                dict[nsKey] = [self jsiObjectToDict:childObj];
+            }));
+}
+
+- (nullable id)callJSFunction:(NSString *)functionName withArgs:(NSArray *)args {
+    if (!functionName) return nil;
+    
+    auto& rt = *_rt;
+    std::string fname = [functionName UTF8String];
+    
+    try {
+        Value funcValue = rt.global().getProperty(rt, fname.c_str());
+        
+        if (!funcValue.isObject() || !funcValue.asObject(rt).isFunction(rt)) {
+            NSLog(@"❌ Function '%@' not found", functionName);
+            return nil;
+        }
+        
+        Function func = funcValue.asObject(rt).asFunction(rt);
+        
+        if (args.count == 0) {
+            Value result = func.call(rt);
+            return [self jsiValueToObject:result runtime:rt];
+        }
+        
+        std::vector<Value> jsiArgs;
+        jsiArgs.reserve(args.count);
+        for (id arg in args) {
+            jsiArgs.push_back([self objectToJSIValue:arg runtime:rt]);
+        }
+        
+        const Value* argsPtr = jsiArgs.data();
+        size_t argsCount = jsiArgs.size();
+        Value result = func.call(rt, argsPtr, argsCount);
+        
+        return [self jsiValueToObject:result runtime:rt];
+    } catch (const std::exception &e) {
+        NSLog(@"❌ Error calling function '%@': %s", functionName, e.what());
+        return nil;
+    }
+}
+
+- (nullable NSDictionary *)getPageTree {
+    auto& rt = *_rt;
+    
+    try {
+        // Try to get the global _page object
+        Value pageVal = rt.global().getProperty(rt, "_page");
+        if (pageVal.isObject()) {
+            return [self jsiObjectToDict:pageVal.asObject(rt) runtime:rt];
+        }
+        
+        // Fallback: call a function to get the page
+        Value getPageFunc = rt.global().getProperty(rt, "getPageTree");
+        if (getPageFunc.isObject() && getPageFunc.asObject(rt).isFunction(rt)) {
+            Value result = getPageFunc.asObject(rt).asFunction(rt).call(rt);
+            if (result.isObject()) {
+                return [self jsiObjectToDict:result.asObject(rt) runtime:rt];
             }
         }
+    } catch (const std::exception &e) {
+        NSLog(@"❌ Error getting page tree: %s", e.what());
     }
+    
+    return nil;
+}
+
+- (void)setGlobalProperty:(NSString *)name value:(id)value {
+    if (!name) return;
+    
+    auto& rt = *_rt;
+    std::string propName = [name UTF8String];
+    
+    try {
+        Value jsiValue = [self objectToJSIValue:value runtime:rt];
+        rt.global().setProperty(rt, propName.c_str(), jsiValue);
+    } catch (const std::exception &e) {
+        NSLog(@"❌ Error setting global property: %s", e.what());
+    }
+}
+
+#pragma mark - Type Conversion Helpers
+
+- (id)jsiValueToObject:(const Value&)value runtime:(Runtime&)rt {
+    if (value.isUndefined() || value.isNull()) {
+        return nil;
+    }
+    if (value.isString()) {
+        return @(value.asString(rt).utf8(rt).c_str());
+    }
+    if (value.isNumber()) {
+        return @(value.asNumber());
+    }
+    if (value.isBool()) {
+        return @(value.getBool());
+    }
+    if (value.isObject()) {
+        Object obj = value.asObject(rt);
+        if (obj.isArray(rt)) {
+            return [self jsiArrayToArray:obj.asArray(rt) runtime:rt];
+        }
+        return [self jsiObjectToDict:obj runtime:rt];
+    }
+    return nil;
+}
+
+- (Value)objectToJSIValue:(id)obj runtime:(Runtime&)rt {
+    if (!obj || [obj isKindOfClass:[NSNull class]]) {
+        return Value::undefined();
+    }
+    if ([obj isKindOfClass:[NSString class]]) {
+        return String::createFromUtf8(rt, [(NSString*)obj UTF8String]);
+    }
+    if ([obj isKindOfClass:[NSNumber class]]) {
+        NSNumber *num = (NSNumber*)obj;
+        if (strcmp([num objCType], @encode(BOOL)) == 0) {
+            return Value([num boolValue]);
+        }
+        return Value([num doubleValue]);
+    }
+    if ([obj isKindOfClass:[NSArray class]]) {
+        NSArray *arr = (NSArray*)obj;
+        Array jsiArr = Array(rt, arr.count);
+        for (size_t i = 0; i < arr.count; i++) {
+            jsiArr.setValueAtIndex(rt, i, [self objectToJSIValue:arr[i] runtime:rt]);
+        }
+        return jsiArr;
+    }
+    if ([obj isKindOfClass:[NSDictionary class]]) {
+        NSDictionary *dict = (NSDictionary*)obj;
+        Object jsiObj = Object(rt);
+        for (NSString *key in dict) {
+            jsiObj.setProperty(rt, [key UTF8String], [self objectToJSIValue:dict[key] runtime:rt]);
+        }
+        return jsiObj;
+    }
+    return Value::undefined();
+}
+
+- (NSDictionary *)jsiObjectToDict:(const Object&)obj runtime:(Runtime&)rt {
+    NSMutableDictionary *dict = [NSMutableDictionary dictionary];
+    
+    try {
+        auto propNames = obj.getPropertyNames(rt);
+        size_t count = propNames.size(rt);
+        
+        for (size_t i = 0; i < count; i++) {
+            std::string key = propNames.getValueAtIndex(rt, i).asString(rt).utf8(rt);
+            NSString *nsKey = @(key.c_str());
+            
+            // Skip internal properties
+            if ([nsKey hasPrefix:@"__"]) continue;
+            
+            Value val = obj.getProperty(rt, key.c_str());
+            id converted = [self jsiValueToObject:val runtime:rt];
+            
+            if (converted) {
+                dict[nsKey] = converted;
+            }
+        }
+    } catch (const std::exception &e) {
+        NSLog(@"❌ Error converting object to dict: %s", e.what());
+    }
+    
     return dict;
 }
 
-- (NSDictionary *)getPageTree {
-    if (!_page) return nil;
-    return [self jsiObjectToDict:*_page];
-}
-
-- (void)triggerEvent:(NSString *)elementId withData:(NSDictionary *)data {
-    std::string elemId = [elementId UTF8String];
-    auto it = _handlers.find(elemId);
-    if (it == _handlers.end()) return;
+- (NSArray *)jsiArrayToArray:(const Array&)arr runtime:(Runtime&)rt {
+    NSMutableArray *result = [NSMutableArray array];
     
     try {
-        it->second->call(*_rt);
-        NSLog(@"✅ Event: %@", elementId);
+        size_t count = arr.size(rt);
+        for (size_t i = 0; i < count; i++) {
+            Value val = arr.getValueAtIndex(rt, i);
+            id converted = [self jsiValueToObject:val runtime:rt];
+            if (converted) {
+                [result addObject:converted];
+            }
+        }
     } catch (const std::exception &e) {
-        NSLog(@"❌ Event error: %s", e.what());
+        NSLog(@"❌ Error converting array: %s", e.what());
     }
+    
+    return result;
 }
 
 - (void)dealloc {
-    _page.reset();
+    _rt.reset();
 }
 
 @end
@@ -2068,6 +2080,41 @@ import { defineConfig } from "vite";
 export default defineConfig({
 	plugins: [sveltekit()],
 });
+</file>
+
+<file path="hermes-src/test.svelte">
+<svelte:options customRenderer="./renderer.ts" />
+
+<script>
+	let todo = $state('');
+	let todos = $state([]);
+</script>
+
+<view class="main">
+	{#key todos.length}
+		<image src="https://github.com/sveltejs/branding/blob/master/svelte-logo-square.png?raw=true"
+		></image>
+	{/key}
+	<view class="add">
+		<text class="title">Svelte </text>
+		<view class="input">
+			<input
+				onbindinput={(e) => {
+					todo = e.detail.value;
+				}}
+			/>
+			<view
+				onbindtap={() => {
+					console.log('pressed');
+					if (todo) {
+						todos.push({ todo, done: false });
+					}
+				}}
+				class="button"><text>Add test </text></view
+			>
+		</view>
+	</view>
+</view>
 </file>
 
 </files>

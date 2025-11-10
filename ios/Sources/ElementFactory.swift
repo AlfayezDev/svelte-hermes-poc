@@ -1,5 +1,55 @@
 import UIKit
 
+// This class is now optional since HermesRuntime handles most of the rendering
+// Keeping it for potential future use or if you want to separate concerns
+
+class ElementFactory {
+    
+    func createView(for kind: String) -> UIView {
+        switch kind {
+        case "view":
+            return UIView()
+        case "text":
+            return UILabel()
+        case "image":
+            return UIImageView()
+        case "input":
+            let textField = UITextField()
+            textField.borderStyle = .roundedRect
+            return textField
+        case "scroll-view":
+            return UIScrollView()
+        case "button":
+            let button = UIView()
+            button.backgroundColor = .systemRed
+            button.layer.cornerRadius = 8
+            return button
+        default:
+            return UIView()
+        }
+    }
+    
+    func applyBasicStyling(to view: UIView, kind: String) {
+        switch kind {
+        case "text":
+            if let label = view as? UILabel {
+                label.numberOfLines = 0
+            }
+        case "image":
+            if let imageView = view as? UIImageView {
+                imageView.contentMode = .scaleAspectFit
+            }
+        case "input":
+            if let textField = view as? UITextField {
+                textField.borderStyle = .roundedRect
+            }
+        default:
+            break
+        }
+    }
+}
+
+// Legacy ElementNode class - keeping for reference but not used in new architecture
 class ElementNode {
     let id: String
     let kind: String
@@ -16,6 +66,7 @@ class ElementNode {
     
     func setAttribute(key: String, value: Any) {
         attributes[key] = value
+        
         switch key {
         case "class":
             applyClass(value as? String ?? "")
@@ -33,7 +84,6 @@ class ElementNode {
     }
     
     private func applyClass(_ className: String) {
-        // Basic styling
         switch className {
         case "main":
             view.backgroundColor = .white
@@ -51,6 +101,7 @@ class ElementNode {
     
     private func loadImage(url: String, into imageView: UIImageView) {
         guard let imageUrl = URL(string: url) else { return }
+        
         URLSession.shared.dataTask(with: imageUrl) { data, _, _ in
             guard let data = data, let image = UIImage(data: data) else { return }
             DispatchQueue.main.async {
@@ -74,37 +125,5 @@ class ElementNode {
         child.view.removeFromSuperview()
         children.removeAll { $0 === child }
         child.parent = nil
-    }
-}
-
-class ElementFactory {
-    func createPage(id: String, index: Int) -> ElementNode {
-        let view = UIView(frame: UIScreen.main.bounds)
-        return ElementNode(id: id, kind: "page", view: view)
-    }
-    
-    func createElement(type: String) -> ElementNode {
-        let view: UIView
-        switch type {
-        case "view": view = UIView()
-        case "text": view = UILabel()
-        case "image": view = UIImageView()
-        case "input": view = UITextField()
-        case "scroll-view": view = UIScrollView()
-        default: view = UIView()
-        }
-        return ElementNode(id: UUID().uuidString, kind: type, view: view)
-    }
-    
-    func createTextNode(text: String) -> ElementNode {
-        let label = UILabel()
-        label.text = text
-        return ElementNode(id: UUID().uuidString, kind: "text", view: label)
-    }
-    
-    func createComment() -> ElementNode {
-        let view = UIView()
-        view.isHidden = true
-        return ElementNode(id: UUID().uuidString, kind: "comment", view: view)
     }
 }

@@ -7,11 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0765AFCD4424EA0A0F603BF8 /* HermesRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 354FF391F2ACAD024206D272 /* HermesRuntime.swift */; };
 		1C3739E53B5CF1F75A7D04A2 /* ElementFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B82F999904E5FD70BF1F4F51 /* ElementFactory.swift */; };
+		434F6E5D1873FBC205608E17 /* HermesWrapper.h in Sources */ = {isa = PBXBuildFile; fileRef = 78568C07697E865ACDC1ECB8 /* HermesWrapper.h */; };
 		516938553AD3B9B383B31534 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57A1A8076AB33A368EA5606 /* AppDelegate.swift */; };
+		617D20D1A4429E479E1EAC25 /* module.modulemap in Sources */ = {isa = PBXBuildFile; fileRef = A71E112665A381E30DE335D6 /* module.modulemap */; };
 		64C52E209CE213F3C2481427 /* hermesvm.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9A8599387132DEF5C4918804 /* hermesvm.xcframework */; };
 		67663CE4F2B4592F377B738A /* hermesvm.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 9A8599387132DEF5C4918804 /* hermesvm.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		9D60F364245ABF27F57FD16C /* HermesBridge.mm in Sources */ = {isa = PBXBuildFile; fileRef = D58BDB9F2F93BDDB0C95FD2B /* HermesBridge.mm */; };
+		799044CF876DB1B08831F6CB /* HermesWrapper.cpp in Sources */ = {isa = PBXBuildFile; fileRef = ADD24DA671C63736EAF985DE /* HermesWrapper.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -29,13 +32,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		0453FE12F92B9318E5E22752 /* HermesBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HermesBridge.h; sourceTree = "<group>"; };
+		354FF391F2ACAD024206D272 /* HermesRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HermesRuntime.swift; sourceTree = "<group>"; };
 		7402C4D6C3DD07A9B38EF412 /* SvelteHermes.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SvelteHermes.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		90B3C298CAACABECC70137E5 /* SvelteHermes-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "SvelteHermes-Bridging-Header.h"; sourceTree = "<group>"; };
+		78568C07697E865ACDC1ECB8 /* HermesWrapper.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = HermesWrapper.h; sourceTree = "<group>"; };
 		9A8599387132DEF5C4918804 /* hermesvm.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = hermesvm.xcframework; path = Frameworks/hermes/Library/Frameworks/universal/hermesvm.xcframework; sourceTree = "<group>"; };
 		9D9074650485724B291756FA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A71E112665A381E30DE335D6 /* module.modulemap */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.module-map"; path = module.modulemap; sourceTree = "<group>"; };
+		ADD24DA671C63736EAF985DE /* HermesWrapper.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = HermesWrapper.cpp; sourceTree = "<group>"; };
 		B82F999904E5FD70BF1F4F51 /* ElementFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ElementFactory.swift; sourceTree = "<group>"; };
-		D58BDB9F2F93BDDB0C95FD2B /* HermesBridge.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = HermesBridge.mm; sourceTree = "<group>"; };
 		F57A1A8076AB33A368EA5606 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -65,6 +69,7 @@
 			children = (
 				F57A1A8076AB33A368EA5606 /* AppDelegate.swift */,
 				B82F999904E5FD70BF1F4F51 /* ElementFactory.swift */,
+				354FF391F2ACAD024206D272 /* HermesRuntime.swift */,
 				9D9074650485724B291756FA /* Info.plist */,
 				EED38E598A1F2B1ED7EFF33C /* Bridge */,
 			);
@@ -90,9 +95,9 @@
 		EED38E598A1F2B1ED7EFF33C /* Bridge */ = {
 			isa = PBXGroup;
 			children = (
-				0453FE12F92B9318E5E22752 /* HermesBridge.h */,
-				D58BDB9F2F93BDDB0C95FD2B /* HermesBridge.mm */,
-				90B3C298CAACABECC70137E5 /* SvelteHermes-Bridging-Header.h */,
+				ADD24DA671C63736EAF985DE /* HermesWrapper.cpp */,
+				78568C07697E865ACDC1ECB8 /* HermesWrapper.h */,
+				A71E112665A381E30DE335D6 /* module.modulemap */,
 			);
 			path = Bridge;
 			sourceTree = "<group>";
@@ -176,7 +181,10 @@
 			files = (
 				516938553AD3B9B383B31534 /* AppDelegate.swift in Sources */,
 				1C3739E53B5CF1F75A7D04A2 /* ElementFactory.swift in Sources */,
-				9D60F364245ABF27F57FD16C /* HermesBridge.mm in Sources */,
+				0765AFCD4424EA0A0F603BF8 /* HermesRuntime.swift in Sources */,
+				799044CF876DB1B08831F6CB /* HermesWrapper.cpp in Sources */,
+				434F6E5D1873FBC205608E17 /* HermesWrapper.h in Sources */,
+				617D20D1A4429E479E1EAC25 /* module.modulemap in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,16 +265,20 @@
 					"$(inherited)",
 					"\"Frameworks/hermes/Library/Frameworks/universal\"",
 				);
-				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/Frameworks/hermes/include";
+				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/Frameworks/hermes/include",
+					"$(PROJECT_DIR)/Sources/Bridge",
+				);
 				INFOPLIST_FILE = Sources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_SWIFT_FLAGS = "-cxx-interoperability-mode=default";
 				PRODUCT_BUNDLE_IDENTIFIER = com.sveltehermes.SvelteHermes;
 				SDKROOT = iphoneos;
-				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Bridge/SvelteHermes-Bridging-Header.h";
+				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Release;
@@ -283,16 +295,20 @@
 					"$(inherited)",
 					"\"Frameworks/hermes/Library/Frameworks/universal\"",
 				);
-				HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/Frameworks/hermes/include";
+				HEADER_SEARCH_PATHS = (
+					"$(PROJECT_DIR)/Frameworks/hermes/include",
+					"$(PROJECT_DIR)/Sources/Bridge",
+				);
 				INFOPLIST_FILE = Sources/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_SWIFT_FLAGS = "-cxx-interoperability-mode=default";
 				PRODUCT_BUNDLE_IDENTIFIER = com.sveltehermes.SvelteHermes;
 				SDKROOT = iphoneos;
-				SWIFT_OBJC_BRIDGING_HEADER = "Sources/Bridge/SvelteHermes-Bridging-Header.h";
+				SWIFT_OBJC_INTEROP_MODE = objcxx;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
